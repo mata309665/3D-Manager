@@ -64,6 +64,18 @@ function configurarFormularioPeca() {
 
     if (!form) return;
 
+    criarCaixaPreview3MF(form);
+
+    const inputModelo = form.querySelector('input[name="modelo"]');
+
+    if (inputModelo) {
+        inputModelo.addEventListener('change', () => {
+            previsualizar3MFEPreencher(form).catch(err => {
+                mostrarToast(err.message, 'error');
+            });
+        });
+    }
+
     form.addEventListener('submit', async e => {
         e.preventDefault();
 
@@ -90,6 +102,127 @@ function configurarFormularioPeca() {
             mostrarToast(err.message, 'error');
         }
     });
+}
+
+async function previsualizar3MFEPreencher(form) {
+    const inputModelo = form.querySelector('input[name="modelo"]');
+    const ficheiro = inputModelo?.files?.[0];
+    const msg = document.getElementById('msgPeca');
+
+    atualizarPreview3MF({
+        ativo: false
+    });
+
+    if (!ficheiro) return;
+
+    const ext = `.${String(ficheiro.name || '').split('.').pop()?.toLowerCase() || ''}`;
+
+    if (ext !== '.3mf') {
+        definirMensagem(msg, 'Ficheiro selecionado. Preenchimento automático disponível para 3MF.', false);
+        return;
+    }
+
+    definirMensagem(msg, 'A analisar ficheiro 3MF...', false);
+
+    const dados = new FormData();
+    dados.append('modelo', ficheiro);
+
+    const resposta = await api3D('/api/pecas/previsualizar-3mf', {
+        method: 'POST',
+        body: dados
+    });
+
+    const info = resposta?.info_3mf || {};
+    const totalMesas = Number(info.total_mesas || 0);
+    const totalObjectos = Number(info.total_objectos || 0);
+
+    const pesoEstimado = form.querySelector('input[name="peso_estimado_gramas"]');
+    const tempoEstimado = form.querySelector('input[name="tempo_estimado_minutos"]');
+    const material = form.querySelector('input[name="material_recomendado"]');
+    const cor = form.querySelector('input[name="cor_recomendada"]');
+
+    if (pesoEstimado && !pesoEstimado.value) {
+        pesoEstimado.value = totalObjectos > 0 ? (totalObjectos * 12).toFixed(2) : '';
+    }
+
+    if (tempoEstimado && !tempoEstimado.value) {
+        tempoEstimado.value = totalObjectos > 0 ? Math.max(20, Math.round(totalObjectos * 18)) : '';
+    }
+
+    if (material && !material.value) {
+        material.value = 'PLA';
+    }
+
+    if (cor && !cor.value) {
+        cor.value = 'A definir';
+    }
+
+    atualizarPreview3MF({
+        ativo: true,
+        totalMesas,
+        totalObjectos,
+        mesas: info.mesas || [],
+        analisadoComZip: Boolean(info.analisado_com_zip),
+        aviso: info.aviso || ''
+    });
+
+    definirMensagem(
+        msg,
+        `3MF analisado: ${totalMesas} mesa(s), ${totalObjectos} objeto(s). Campos técnicos pré-preenchidos.`,
+        false
+    );
+}
+
+function criarCaixaPreview3MF(form) {
+    if (document.getElementById('preview3mf')) return;
+
+    const bloco = document.createElement('div');
+    bloco.id = 'preview3mf';
+    bloco.className = 'empty';
+    bloco.style.marginTop = '10px';
+    bloco.style.border = '1px solid rgba(148, 163, 184, 0.20)';
+    bloco.style.borderRadius = '12px';
+    bloco.style.padding = '10px 12px';
+    bloco.style.fontSize = '13px';
+    bloco.textContent = 'Ao escolher um ficheiro 3MF, vamos analisar automaticamente mesas e objetos.';
+
+    const inputModelo = form.querySelector('input[name="modelo"]');
+    const labelModelo = inputModelo?.closest('label');
+
+    if (labelModelo) {
+        labelModelo.appendChild(bloco);
+    }
+}
+
+function atualizarPreview3MF({
+    ativo = false,
+    totalMesas = 0,
+    totalObjectos = 0,
+    mesas = [],
+    analisadoComZip = false,
+    aviso = ''
+} = {}) {
+    const box = document.getElementById('preview3mf');
+    if (!box) return;
+
+    if (!ativo) {
+        box.textContent = 'Ao escolher um ficheiro 3MF, vamos analisar automaticamente mesas e objetos.';
+        return;
+    }
+
+    const linhasMesas = (mesas || []).slice(0, 6).map(mesa => {
+        const indice = Number(mesa.indice || 0) || 0;
+        const total = Number(mesa.total_objectos || 0) || 0;
+        return `<li>Mesa ${indice}: ${total} objeto(s)</li>`;
+    }).join('');
+
+    box.innerHTML = `
+        <strong>Pré-visualização 3MF</strong><br>
+        Mesas: <strong>${totalMesas}</strong> · Objetos: <strong>${totalObjectos}</strong><br>
+        Origem da análise: <strong>${analisadoComZip ? 'Detalhada (ZIP/XML)' : 'Básica'}</strong>
+        ${linhasMesas ? `<ul style="margin:8px 0 0 18px;padding:0;">${linhasMesas}</ul>` : ''}
+        ${aviso ? `<div style="margin-top:6px;color:#fca5a5;">Aviso: ${escapeHtml(aviso)}</div>` : ''}
+    `;
 }
 
 // =====================================================

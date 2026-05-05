@@ -176,6 +176,38 @@ function criarRotasPecas(deps = {}) {
     // -------------------------------------------------
 
     router.post(
+        '/previsualizar-3mf',
+        upload.single('modelo'),
+        async (req, res) => {
+            try {
+                const modelo = req.file;
+
+                if (!modelo) {
+                    return res.status(400).json({
+                        erro: 'Tens de enviar um ficheiro para previsualizar.'
+                    });
+                }
+
+                const info3mf = await analisar3MFSePossivel({
+                    peca_id: null,
+                    ficheiro: modelo,
+                    deps
+                });
+
+                apagarFicheiroSeExistir(modelo.path);
+
+                res.json({
+                    sucesso: true,
+                    info_3mf: info3mf
+                });
+
+            } catch (err) {
+                return erroServidor(res, err);
+            }
+        }
+    );
+
+    router.post(
         '/',
         upload.fields([
             { name: 'modelo', maxCount: 1 },
@@ -1004,6 +1036,7 @@ async function analisar3MFSePossivel({ peca_id, ficheiro, deps }) {
         e_3mf: true,
         total_mesas: 1,
         total_objectos: 0,
+        mesas: [],
         analisado_com_zip: false,
         aviso: ''
     };
@@ -1011,21 +1044,22 @@ async function analisar3MFSePossivel({ peca_id, ficheiro, deps }) {
     try {
         const info = tentarAnalisar3MFComAdmZip(ficheiro.path);
 
-        if (info) {
-            resultado.total_mesas = info.total_mesas || 1;
-            resultado.total_objectos = info.total_objectos || 0;
-            resultado.analisado_com_zip = true;
+            if (info) {
+                resultado.total_mesas = info.total_mesas || 1;
+                resultado.total_objectos = info.total_objectos || 0;
+                resultado.mesas = Array.isArray(info.mesas) ? info.mesas : [];
+                resultado.analisado_com_zip = true;
 
-            if (Array.isArray(info.mesas) && info.mesas.length) {
-                for (const mesa of info.mesas) {
-                    await guardarMesa3MF(peca_id, mesa, deps);
-                }
+                if (peca_id && Array.isArray(info.mesas) && info.mesas.length) {
+                    for (const mesa of info.mesas) {
+                        await guardarMesa3MF(peca_id, mesa, deps);
+                    }
 
                 return resultado;
             }
         }
 
-        await guardarMesa3MF(peca_id, {
+        const mesaBase = {
             indice: 1,
             nome: 'Mesa 1',
             descricao: 'Mesa principal detectada para ficheiro 3MF.',
@@ -1034,14 +1068,20 @@ async function analisar3MFSePossivel({ peca_id, ficheiro, deps }) {
                 origem: 'analise_basica',
                 ficheiro: ficheiro.originalname || ficheiro.filename || ''
             }
-        }, deps);
+        };
+
+        resultado.mesas = [mesaBase];
+
+        if (peca_id) {
+            await guardarMesa3MF(peca_id, mesaBase, deps);
+        }
 
         return resultado;
 
     } catch (err) {
         resultado.aviso = err.message;
 
-        await guardarMesa3MF(peca_id, {
+        const mesaFallback = {
             indice: 1,
             nome: 'Mesa 1',
             descricao: 'Mesa principal registada. A análise detalhada do 3MF não foi possível.',
@@ -1051,7 +1091,13 @@ async function analisar3MFSePossivel({ peca_id, ficheiro, deps }) {
                 erro: err.message,
                 ficheiro: ficheiro.originalname || ficheiro.filename || ''
             }
-        }, deps);
+        };
+
+        resultado.mesas = [mesaFallback];
+
+        if (peca_id) {
+            await guardarMesa3MF(peca_id, mesaFallback, deps);
+        }
 
         return resultado;
     }
