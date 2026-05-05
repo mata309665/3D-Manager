@@ -1,0 +1,569 @@
+/* =====================================================
+   3D MANAGER - FILAMENTOS.CSS
+   Estilos próprios da página /filamentos
+   Este ficheiro deve ser carregado depois do app.css
+===================================================== */
+
+/* =====================================================
+   LAYOUT DA PÁGINA
+===================================================== */
+
+.filamentos-layout,
+.page-layout.filamentos {
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 390px minmax(0, 1fr);
+    gap: 18px;
+}
+
+.filamentos-form-panel,
+.filamentos-list-panel {
+    min-height: 0;
+}
+
+.filamentos-form-panel {
+    overflow: auto;
+}
+
+.filamentos-list-panel {
+    overflow: hidden;
+}
+
+/* Compatibilidade com estrutura antiga */
+#formFilamento {
+    display: grid;
+    gap: 14px;
+}
+
+#listaFilamentos,
+#tabelaFilamentos {
+    min-height: 0;
+}
+
+/* =====================================================
+   FORMULÁRIO DE FILAMENTOS
+===================================================== */
+
+.filamento-form {
+    display: grid;
+    gap: 14px;
+}
+
+.filamento-form-section {
+    display: grid;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background:
+        linear-gradient(145deg, rgba(255,255,255,0.035), rgba(255,255,255,0.015));
+}
+
+.filamento-form-section h4 {
+    margin: 0;
+    color: var(--text);
+    font-size: 15px;
+    letter-spacing: -0.2px;
+}
+
+.filamento-form-section p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.filamento-form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.filamento-form-actions .msg-form,
+.filamento-form-actions .msg {
+    flex: 1 1 240px;
+}
+
+/* =====================================================
+   CAMPOS ESPECÍFICOS
+===================================================== */
+
+.filamento-color-preview {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.10);
+    background:
+        linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.025));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+}
+
+.filamento-color-preview span {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.filamento-color-dot {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    border-radius: 999px;
+    border: 2px solid rgba(255,255,255,0.45);
+    background: var(--accent);
+    box-shadow:
+        0 0 20px rgba(110, 182, 255, 0.20),
+        inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+input[type="color"] {
+    height: 46px;
+    padding: 6px;
+    cursor: pointer;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+    border: 0;
+    border-radius: 10px;
+}
+
+/* =====================================================
+   GRID DE CORES
+===================================================== */
+
+.color-grid,
+.filamento-color-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 11px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+}
+
+.color-grid label,
+.filamento-color-grid label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    color: var(--text-soft);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.color-grid input,
+.filamento-color-grid input {
+    width: auto;
+}
+
+/* =====================================================
+   LISTA / TABELA DE FILAMENTOS
+===================================================== */
+
+.filamentos-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.filamentos-toolbar-left,
+.filamentos-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filamentos-search {
+    min-width: 260px;
+}
+
+.filamentos-table-wrap {
+    min-height: 0;
+    overflow: auto;
+}
+
+.filamentos-table {
+    width: 100%;
+    min-width: 980px;
+    border-collapse: collapse;
+}
+
+.filamentos-table th,
+.filamentos-table td {
+    vertical-align: middle;
+}
+
+.filamento-nome-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 220px;
+}
+
+.filamento-swatch {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    border-radius: 12px;
+    border: 2px solid rgba(255,255,255,0.16);
+    background: var(--accent);
+    box-shadow:
+        0 8px 22px rgba(0,0,0,0.28),
+        inset 0 1px 0 rgba(255,255,255,0.28);
+}
+
+.filamento-nome-cell strong {
+    display: block;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.filamento-nome-cell span {
+    display: block;
+    margin-top: 3px;
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.filamento-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+/* =====================================================
+   CARDS DE FILAMENTOS
+===================================================== */
+
+.filamentos-card-grid {
+    min-height: 0;
+    overflow: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(220px, 1fr));
+    gap: 14px;
+    padding-right: 4px;
+}
+
+.filamento-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    padding: 15px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background:
+        linear-gradient(145deg, rgba(20, 27, 37, 0.86), rgba(9, 13, 18, 0.94)),
+        radial-gradient(circle at 90% 0%, rgba(110, 182, 255, 0.10), transparent 28%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.05),
+        0 16px 38px rgba(0,0,0,0.28);
+    transition: 0.18s ease;
+}
+
+.filamento-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(110, 182, 255, 0.24);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.07),
+        0 20px 46px rgba(0,0,0,0.34),
+        0 0 24px rgba(110, 182, 255, 0.08);
+}
+
+.filamento-card::before {
+    content: "";
+    position: absolute;
+    right: -34px;
+    bottom: -34px;
+    width: 115px;
+    height: 115px;
+    border-radius: 50%;
+    border: 1px solid rgba(110, 182, 255, 0.12);
+    background: rgba(110, 182, 255, 0.03);
+}
+
+.filamento-card-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.filamento-card-color {
+    width: 52px;
+    height: 52px;
+    flex: 0 0 auto;
+    border-radius: 17px;
+    border: 2px solid rgba(255,255,255,0.16);
+    background: var(--accent);
+    box-shadow:
+        0 12px 30px rgba(0,0,0,0.35),
+        inset 0 1px 0 rgba(255,255,255,0.30);
+}
+
+.filamento-card h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 16px;
+    letter-spacing: -0.2px;
+}
+
+.filamento-card p {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.filamento-card-meta {
+    position: relative;
+    z-index: 1;
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.filamento-card-stats {
+    position: relative;
+    z-index: 1;
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.filamento-stat {
+    padding: 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.03);
+}
+
+.filamento-stat span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.filamento-stat strong {
+    display: block;
+    margin-top: 4px;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.filamento-card-actions {
+    position: relative;
+    z-index: 1;
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* =====================================================
+   ESTADO / STOCK
+===================================================== */
+
+.stock-baixo {
+    color: #ffe6b9;
+}
+
+.stock-ok {
+    color: #d0ffe3;
+}
+
+.stock-vazio {
+    color: #ffd4d4;
+}
+
+.filamento-stock-bar {
+    margin-top: 8px;
+    width: 100%;
+    height: 9px;
+    overflow: hidden;
+    border-radius: 999px;
+    border: 1px solid rgba(110, 182, 255, 0.18);
+    background: rgba(0,0,0,0.28);
+}
+
+.filamento-stock-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: inherit;
+    background:
+        linear-gradient(90deg, var(--accent-3), var(--accent), var(--accent-2));
+    box-shadow: 0 0 16px rgba(110, 182, 255, 0.32);
+    transition: width 0.4s ease;
+}
+
+.filamento-stock-fill.warning {
+    background:
+        linear-gradient(90deg, var(--warning), var(--accent-warm));
+}
+
+.filamento-stock-fill.danger {
+    background:
+        linear-gradient(90deg, var(--danger), #ff9b9b);
+}
+
+/* =====================================================
+   MODAL / DETALHES DE FILAMENTO
+===================================================== */
+
+.filamento-modal-box {
+    width: min(1050px, 100%);
+    height: min(820px, 96vh);
+}
+
+.filamento-modal-body {
+    min-height: 0;
+    overflow: auto;
+    display: grid;
+    gap: 16px;
+}
+
+.filamento-detail-grid {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 16px;
+}
+
+.filamento-detail-preview {
+    min-height: 280px;
+    border-radius: 22px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background:
+        radial-gradient(circle at 50% 35%, rgba(255,255,255,0.16), transparent 24%),
+        linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+.filamento-spool {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, rgba(5, 8, 12, 0.95) 0 22%, transparent 23%),
+        conic-gradient(from 0deg, var(--accent), rgba(255,255,255,0.18), var(--accent), rgba(0,0,0,0.24), var(--accent));
+    border: 12px solid rgba(255,255,255,0.10);
+    box-shadow:
+        0 22px 55px rgba(0,0,0,0.42),
+        inset 0 0 0 12px rgba(0,0,0,0.16),
+        inset 0 1px 0 rgba(255,255,255,0.20);
+}
+
+.filamento-detail-info {
+    display: grid;
+    gap: 12px;
+}
+
+/* =====================================================
+   RESPONSIVO
+===================================================== */
+
+@media (max-width: 1300px) {
+    .filamentos-layout,
+    .page-layout.filamentos {
+        grid-template-columns: 360px minmax(0, 1fr);
+    }
+
+    .filamentos-card-grid {
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+    }
+}
+
+@media (max-width: 1200px) {
+    .filamentos-layout,
+    .page-layout.filamentos {
+        height: auto;
+        grid-template-columns: 1fr;
+    }
+
+    .filamentos-form-panel,
+    .filamentos-list-panel {
+        overflow: visible;
+    }
+
+    .filamentos-card-grid {
+        overflow: visible;
+    }
+}
+
+@media (max-width: 850px) {
+    .filamentos-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .filamentos-toolbar-left,
+    .filamentos-toolbar-right,
+    .filamentos-search {
+        width: 100%;
+    }
+
+    .filamentos-card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filamento-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filamento-detail-preview {
+        min-height: 220px;
+    }
+
+    .filamento-spool {
+        width: 150px;
+        height: 150px;
+    }
+
+    .color-grid,
+    .filamento-color-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .filamento-form-actions,
+    .filamento-card-actions,
+    .filamento-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filamento-form-actions button,
+    .filamento-card-actions button,
+    .filamento-actions button {
+        width: 100%;
+    }
+
+    .filamento-card-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .filamento-nome-cell {
+        min-width: 190px;
+    }
+}

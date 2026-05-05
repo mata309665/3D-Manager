@@ -1,0 +1,1599 @@
+/* =====================================================
+   3D MANAGER - ENCOMENDAS.CSS
+   Página: /encomendas
+   Depende de: /css/app.css
+===================================================== */
+
+/* =====================================================
+   LAYOUT GERAL
+===================================================== */
+
+#page-encomendas {
+    height: 100%;
+    min-height: 0;
+}
+
+#page-encomendas .content-area {
+    height: 100%;
+    min-height: 0;
+}
+
+#page-encomendas .page-layout.with-form {
+    height: 100%;
+    min-height: 0;
+
+    display: grid;
+    grid-template-columns: 390px minmax(0, 1fr);
+    gap: 18px;
+}
+
+#page-encomendas .form-panel {
+    min-height: 0;
+    overflow: hidden;
+}
+
+#page-encomendas .list-panel {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* =====================================================
+   FORMULÁRIO
+===================================================== */
+
+#formEncomenda {
+    height: 100%;
+    min-height: 0;
+
+    display: grid;
+    align-content: start;
+    gap: 14px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding-right: 4px;
+}
+
+#formEncomenda label {
+    display: grid;
+    gap: 7px;
+
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 900;
+}
+
+#formEncomenda input,
+#formEncomenda select,
+#formEncomenda textarea {
+    width: 100%;
+}
+
+#formEncomenda textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+#formEncomenda select[multiple] {
+    min-height: 86px;
+    padding: 9px;
+}
+
+#formEncomenda input[type="number"] {
+    appearance: textfield;
+}
+
+#formEncomenda input[type="number"]::-webkit-inner-spin-button,
+#formEncomenda input[type="number"]::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+#formEncomenda .msg-form {
+    min-height: 18px;
+}
+
+/* =====================================================
+   PREÇO ESTIMADO AUTOMÁTICO
+===================================================== */
+
+.label-preco-estimado {
+    position: relative;
+}
+
+.input-preco-estimado {
+    cursor: default;
+    color: #d0ffe3 !important;
+
+    border-color: rgba(99, 255, 208, 0.20) !important;
+    background:
+        linear-gradient(145deg, rgba(99, 255, 208, 0.050), rgba(110, 182, 255, 0.030)),
+        rgba(255,255,255,0.025) !important;
+}
+
+.preco-estimado-preview {
+    display: grid;
+    gap: 4px;
+
+    margin-top: 2px;
+    padding: 9px 10px;
+
+    border-radius: 13px;
+    border: 1px solid rgba(99, 255, 208, 0.14);
+
+    background:
+        linear-gradient(145deg, rgba(99, 255, 208, 0.060), rgba(110, 182, 255, 0.025));
+}
+
+.preco-estimado-preview strong {
+    color: #d0ffe3;
+    font-size: 14px;
+    font-weight: 950;
+}
+
+.preco-estimado-preview span {
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+/* =====================================================
+   VALORES AGREGADOS / CUSTOS EXTRA
+===================================================== */
+
+.custos-extra-encomenda {
+    display: grid;
+    gap: 11px;
+
+    padding: 13px;
+
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.08);
+
+    background:
+        radial-gradient(circle at 100% 0%, rgba(99, 255, 208, 0.06), transparent 35%),
+        linear-gradient(145deg, rgba(255,255,255,0.040), rgba(255,255,255,0.014));
+}
+
+.custos-extra-head {
+    display: grid;
+    gap: 3px;
+}
+
+.custos-extra-head strong {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 950;
+}
+
+.custos-extra-head span {
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.check-extra-row {
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+
+    min-height: 34px;
+    padding: 8px 9px;
+
+    border-radius: 12px;
+
+    background: rgba(255,255,255,0.022);
+    border: 1px solid rgba(255,255,255,0.060);
+
+    cursor: pointer;
+}
+
+.check-extra-row input {
+    width: auto !important;
+}
+
+.check-extra-row span {
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 900;
+}
+
+.calculo-preco-box {
+    display: grid;
+    gap: 7px;
+
+    padding: 10px;
+
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.070);
+
+    background: rgba(0,0,0,0.16);
+}
+
+.calculo-preco-box div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    min-height: 24px;
+}
+
+.calculo-preco-box span {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.calculo-preco-box strong {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 950;
+    white-space: nowrap;
+}
+
+.calculo-preco-box .total {
+    margin-top: 4px;
+    padding-top: 8px;
+
+    border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.calculo-preco-box .total strong {
+    color: #d0ffe3;
+    font-size: 15px;
+}
+
+/* =====================================================
+   CORES / AMS
+===================================================== */
+
+#page-encomendas .color-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    padding: 10px;
+
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+
+    background: rgba(255,255,255,0.025);
+}
+
+#page-encomendas .ams-color-option {
+    min-width: 0;
+
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+
+    padding: 8px 9px;
+
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.055);
+
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 850;
+
+    background: rgba(255,255,255,0.020);
+
+    cursor: pointer;
+    transition: 0.16s ease;
+}
+
+#page-encomendas .ams-color-option:hover {
+    border-color: rgba(110, 182, 255, 0.20);
+    background: rgba(110, 182, 255, 0.050);
+}
+
+#page-encomendas .ams-color-option input {
+    width: auto;
+}
+
+.ams-color-dot,
+.cor-encomenda-dot {
+    width: 13px;
+    height: 13px;
+
+    flex: 0 0 13px;
+
+    border-radius: 999px;
+
+    background: var(--ams-cor, #94a3b8);
+
+    border: 1px solid rgba(255,255,255,0.45);
+
+    box-shadow:
+        0 0 0 2px rgba(255,255,255,0.040),
+        0 0 12px color-mix(in srgb, var(--ams-cor, #94a3b8) 40%, transparent);
+}
+
+.cores-encomenda-lista {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    min-width: 0;
+}
+
+.cor-encomenda-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    max-width: 120px;
+
+    padding: 5px 8px;
+
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.080);
+
+    background: rgba(255,255,255,0.032);
+
+    color: var(--text-soft);
+    font-size: 11px;
+    font-weight: 850;
+    line-height: 1;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* =====================================================
+   PAINEL DA LISTA
+===================================================== */
+
+#page-encomendas .list-panel .panel-head {
+    position: relative;
+    z-index: 4;
+}
+
+#page-encomendas .list-panel .table-wrap {
+    height: 100%;
+    min-height: 0;
+
+    overflow: auto;
+
+    border-radius: 18px;
+
+    background: rgba(0,0,0,0.10);
+}
+
+/* =====================================================
+   TABELA DE ENCOMENDAS
+===================================================== */
+
+#page-encomendas .encomendas-table-pro,
+#page-encomendas .list-panel table {
+    width: 100%;
+    min-width: 1260px;
+
+    table-layout: fixed;
+
+    border-collapse: separate !important;
+    border-spacing: 0 8px !important;
+}
+
+#page-encomendas .encomendas-table-pro thead,
+#page-encomendas .list-panel table thead {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+#page-encomendas .encomendas-table-pro th,
+#page-encomendas .list-panel table th {
+    height: 42px;
+
+    padding: 9px 8px;
+
+    text-align: center !important;
+    vertical-align: middle !important;
+
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 950;
+    line-height: 1.1;
+    white-space: nowrap;
+
+    background:
+        linear-gradient(180deg, rgba(15, 21, 29, 0.98), rgba(9, 13, 18, 0.98));
+
+    border-top: 1px solid rgba(255,255,255,0.08);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+#page-encomendas .encomendas-table-pro th:first-child,
+#page-encomendas .list-panel table th:first-child {
+    border-left: 1px solid rgba(255,255,255,0.08);
+    border-top-left-radius: 14px;
+    border-bottom-left-radius: 14px;
+}
+
+#page-encomendas .encomendas-table-pro th:last-child,
+#page-encomendas .list-panel table th:last-child {
+    border-right: 1px solid rgba(255,255,255,0.08);
+    border-top-right-radius: 14px;
+    border-bottom-right-radius: 14px;
+}
+
+/* =====================================================
+   LARGURA DAS COLUNAS - ALINHAMENTO FIXO
+===================================================== */
+
+#page-encomendas .colgroup-cliente {
+    width: 145px;
+}
+
+#page-encomendas .colgroup-estado {
+    width: 190px;
+}
+
+#page-encomendas .colgroup-processo {
+    width: 92px;
+}
+
+#page-encomendas .colgroup-ficheiros {
+    width: 190px;
+}
+
+#page-encomendas .colgroup-cores {
+    width: 170px;
+}
+
+#page-encomendas .colgroup-material {
+    width: 100px;
+}
+
+#page-encomendas .colgroup-peso {
+    width: 82px;
+}
+
+#page-encomendas .colgroup-preco {
+    width: 88px;
+}
+
+#page-encomendas .colgroup-entrada {
+    width: 98px;
+}
+
+#page-encomendas .colgroup-atraso {
+    width: 92px;
+}
+
+#page-encomendas .colgroup-notas {
+    width: 110px;
+}
+
+#page-encomendas .colgroup-accao {
+    width: 92px;
+}
+
+/* =====================================================
+   LINHA COM BARRA DE PROCESSO ÚNICA
+===================================================== */
+
+#listaEncomendas {
+    position: relative;
+}
+
+#listaEncomendas tr.encomenda-row {
+    --processo-percent: 0%;
+
+    position: relative;
+    isolation: isolate;
+
+    height: 58px;
+
+    transition:
+        opacity 0.18s ease,
+        filter 0.18s ease;
+}
+
+/* Fundo base da linha */
+#listaEncomendas tr.encomenda-row::before {
+    content: "";
+
+    position: absolute;
+    inset: 4px 0;
+    z-index: 0;
+
+    pointer-events: none;
+
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,0.026),
+            rgba(255,255,255,0.010)
+        );
+
+    box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.040),
+        inset 0 1px 0 rgba(255,255,255,0.025);
+}
+
+/* Barra de processo contínua */
+#listaEncomendas tr.encomenda-row::after {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 4px;
+
+    width: var(--processo-percent);
+
+    z-index: 0;
+
+    pointer-events: none;
+
+    border-radius: 15px;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(150, 42, 42, 0.110) 0%,
+            rgba(184, 128, 48, 0.090) 45%,
+            rgba(56, 165, 106, 0.125) 100%
+        );
+
+    box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.026),
+        0 0 12px rgba(80, 180, 130, 0.030);
+
+    opacity: 0.72;
+
+    animation: encomendaBarraSubtil 5.8s ease-in-out infinite;
+}
+
+#listaEncomendas tr.encomenda-row:hover::after {
+    opacity: 0.88;
+
+    box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,0.040),
+        0 0 18px rgba(80, 180, 130, 0.045);
+}
+
+#listaEncomendas tr.encomenda-row td {
+    position: relative;
+    z-index: 2;
+
+    height: 58px;
+
+    padding: 10px 8px;
+
+    text-align: center !important;
+    vertical-align: middle !important;
+
+    background: transparent !important;
+
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 820;
+    line-height: 1.25;
+
+    border: none !important;
+}
+
+#listaEncomendas tr.encomenda-row td > * {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+#listaEncomendas tr.encomenda-finalizada {
+    opacity: 0.72;
+}
+
+#listaEncomendas tr.encomenda-finalizada:hover {
+    opacity: 1;
+}
+
+@keyframes encomendaBarraSubtil {
+    0% {
+        opacity: 0.58;
+        filter: brightness(0.98);
+    }
+
+    50% {
+        opacity: 0.82;
+        filter: brightness(1.06);
+    }
+
+    100% {
+        opacity: 0.58;
+        filter: brightness(0.98);
+    }
+}
+
+/* =====================================================
+   CANCELADO - VERMELHO ESCURO
+===================================================== */
+
+#listaEncomendas tr.encomenda-cancelada {
+    opacity: 0.94;
+}
+
+#listaEncomendas tr.encomenda-cancelada::before {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(38, 5, 11, 0.62),
+            rgba(70, 8, 18, 0.52)
+        ) !important;
+
+    box-shadow:
+        inset 0 0 0 1px rgba(239, 68, 68, 0.18),
+        0 0 14px rgba(239, 68, 68, 0.045) !important;
+}
+
+#listaEncomendas tr.encomenda-cancelada::after {
+    width: 100% !important;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(44, 5, 13, 0.62),
+            rgba(92, 13, 26, 0.50)
+        ) !important;
+
+    box-shadow:
+        inset 0 0 0 1px rgba(239, 68, 68, 0.13),
+        0 0 12px rgba(239, 68, 68, 0.040) !important;
+
+    animation: none !important;
+    opacity: 1 !important;
+}
+
+/* =====================================================
+   ALERTA DE ATRASO > 5 DIAS
+===================================================== */
+
+#listaEncomendas tr.encomenda-alerta-atraso::before {
+    animation: encomendaAtrasoSuave 3.8s ease-in-out infinite;
+}
+
+@keyframes encomendaAtrasoSuave {
+    0% {
+        box-shadow:
+            inset 0 0 0 1px rgba(239, 68, 68, 0.07),
+            0 0 0 rgba(239, 68, 68, 0);
+    }
+
+    50% {
+        box-shadow:
+            inset 0 0 0 1px rgba(239, 68, 68, 0.22),
+            0 0 16px rgba(239, 68, 68, 0.055);
+    }
+
+    100% {
+        box-shadow:
+            inset 0 0 0 1px rgba(239, 68, 68, 0.07),
+            0 0 0 rgba(239, 68, 68, 0);
+    }
+}
+
+/* =====================================================
+   CLIENTE CLICÁVEL
+===================================================== */
+
+.encomenda-cliente-cell {
+    width: 100%;
+
+    display: grid;
+    gap: 3px;
+
+    padding: 0;
+
+    text-align: center;
+
+    border: none;
+    background: transparent;
+
+    cursor: pointer;
+}
+
+.encomenda-cliente-cell strong {
+    display: block;
+
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 950;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.encomenda-cliente-cell span {
+    display: block;
+
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 760;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.encomenda-cliente-cell:hover strong {
+    color: #dcecff;
+    text-shadow: 0 0 12px rgba(110, 182, 255, 0.22);
+}
+
+/* =====================================================
+   SELECT DE ESTADO
+===================================================== */
+
+.estado-encomenda-select {
+    width: 174px;
+    min-width: 174px;
+    max-width: 174px;
+    height: 34px;
+
+    display: block !important;
+
+    margin: 0 auto !important;
+    padding: 0 30px 0 12px;
+
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.12);
+
+    background-color: rgba(15, 21, 29, 0.94);
+
+    color: var(--text);
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 950;
+    line-height: 1;
+
+    text-align: center !important;
+    text-align-last: center !important;
+
+    cursor: pointer;
+    outline: none;
+
+    transition:
+        border-color 0.18s ease,
+        background 0.18s ease,
+        box-shadow 0.18s ease,
+        color 0.18s ease,
+        opacity 0.18s ease;
+}
+
+.estado-encomenda-select:hover {
+    border-color: rgba(110, 182, 255, 0.34);
+
+    box-shadow:
+        0 0 0 3px rgba(110, 182, 255, 0.075);
+}
+
+.estado-encomenda-select:focus {
+    border-color: rgba(110, 182, 255, 0.52);
+
+    box-shadow:
+        0 0 0 3px rgba(110, 182, 255, 0.12);
+}
+
+.estado-encomenda-select:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.estado-encomenda-select option {
+    background: #101722;
+    color: #e5edf8;
+}
+
+.estado-pendente {
+    border-color: rgba(247, 198, 107, 0.28) !important;
+    background-color: rgba(247, 198, 107, 0.075) !important;
+    color: #ffe7ad !important;
+}
+
+.estado-analise,
+.estado-orcamento,
+.estado-confirmacao,
+.estado-pagamento {
+    border-color: rgba(110, 182, 255, 0.28) !important;
+    background-color: rgba(110, 182, 255, 0.075) !important;
+    color: #dcecff !important;
+}
+
+.estado-producao,
+.estado-imprimir,
+.estado-pos-processamento {
+    border-color: rgba(154, 125, 255, 0.32) !important;
+    background-color: rgba(154, 125, 255, 0.085) !important;
+    color: #e7ddff !important;
+}
+
+.estado-pronta {
+    border-color: rgba(99, 255, 208, 0.30) !important;
+    background-color: rgba(99, 255, 208, 0.075) !important;
+    color: #bfffee !important;
+}
+
+.estado-entregue,
+.estado-concluido {
+    border-color: rgba(100, 213, 155, 0.30) !important;
+    background-color: rgba(100, 213, 155, 0.075) !important;
+    color: #d0ffe3 !important;
+}
+
+.estado-cancelado {
+    border-color: rgba(239, 68, 68, 0.34) !important;
+    background-color: rgba(52, 7, 16, 0.72) !important;
+    color: #ffd4d4 !important;
+}
+
+/* =====================================================
+   PROCESSO
+===================================================== */
+
+.processo-percent-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 72px;
+    min-height: 30px;
+
+    padding: 0 11px;
+
+    border-radius: 999px;
+    border: 1px solid rgba(110, 182, 255, 0.22);
+
+    background: rgba(10, 18, 28, 0.66);
+    color: #dcecff;
+
+    font-size: 12px;
+    font-weight: 950;
+
+    white-space: nowrap;
+
+    backdrop-filter: blur(8px);
+}
+
+.processo-percent-pill.concluido {
+    border-color: rgba(100, 213, 155, 0.30);
+    background: rgba(8, 34, 22, 0.56);
+    color: #d0ffe3;
+}
+
+.processo-percent-pill.cancelado {
+    border-color: rgba(239, 68, 68, 0.34) !important;
+    background: rgba(42, 5, 12, 0.78) !important;
+    color: #ffd4d4 !important;
+}
+
+/* =====================================================
+   FICHEIROS CLICÁVEIS
+===================================================== */
+
+.ficheiros-encomenda-lista {
+    display: grid;
+    place-items: center;
+    gap: 5px;
+
+    min-width: 0;
+
+    text-align: center;
+}
+
+.ficheiro-download-link {
+    max-width: 175px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    color: #dcecff;
+
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.2;
+
+    text-decoration: none;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    transition:
+        color 0.18s ease,
+        text-shadow 0.18s ease,
+        transform 0.18s ease;
+}
+
+.ficheiro-download-link::before {
+    content: "⬇";
+
+    color: #63ffd0;
+    font-size: 11px;
+
+    opacity: 0.86;
+}
+
+.ficheiro-download-link:hover {
+    color: #63ffd0;
+
+    text-shadow:
+        0 0 12px rgba(99, 255, 208, 0.26);
+
+    transform: translateX(2px);
+}
+
+.ficheiro-download-link small {
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.ficheiro-indisponivel {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* =====================================================
+   ATRASO
+===================================================== */
+
+.atraso-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    min-width: 76px;
+    min-height: 30px;
+
+    padding: 0 10px;
+
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.10);
+
+    font-size: 11px;
+    font-weight: 950;
+
+    white-space: nowrap;
+
+    background: rgba(10, 18, 28, 0.62);
+
+    backdrop-filter: blur(8px);
+}
+
+.atraso-normal {
+    border-color: rgba(99, 255, 208, 0.25);
+    color: #bfffee;
+}
+
+.atraso-aviso {
+    border-color: rgba(247, 198, 107, 0.30);
+    color: #ffe7ad;
+}
+
+.atraso-critico {
+    border-color: rgba(239, 68, 68, 0.34);
+    color: #ffd4d4;
+    background: rgba(52, 7, 16, 0.52);
+}
+
+.atraso-finalizado {
+    border-color: rgba(148, 163, 184, 0.20);
+    color: #d7dee9;
+}
+
+/* =====================================================
+   NOTAS
+===================================================== */
+
+#listaEncomendas .hint {
+    display: block;
+
+    max-width: 100px;
+
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 720;
+    line-height: 1.25;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* =====================================================
+   BOTÃO APAGAR
+===================================================== */
+
+#listaEncomendas .btn-danger {
+    min-height: 30px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 11px;
+
+    border-radius: 999px;
+
+    font-size: 11px;
+    font-weight: 950;
+    white-space: nowrap;
+}
+
+/* =====================================================
+   MODAL DETALHE DA ENCOMENDA
+===================================================== */
+
+.encomenda-detalhe-modal-box {
+    width: min(1380px, 96vw);
+    height: min(900px, 94vh);
+
+    display: grid;
+    grid-template-rows: auto 1fr;
+
+    overflow: hidden;
+}
+
+.encomenda-detalhe-head {
+    flex-shrink: 0;
+}
+
+.encomenda-detalhe-body {
+    min-height: 0;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 16px;
+
+    padding: 16px;
+
+    overflow: hidden;
+}
+
+.encomenda-detalhe-main,
+.encomenda-detalhe-side {
+    min-height: 0;
+
+    display: grid;
+    align-content: start;
+    gap: 14px;
+
+    overflow: auto;
+    padding-right: 3px;
+}
+
+.encomenda-viewer-card,
+.encomenda-detalhe-card {
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+
+    background:
+        linear-gradient(145deg, rgba(20, 27, 37, 0.82), rgba(10, 14, 20, 0.94));
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.040),
+        0 18px 42px rgba(0,0,0,0.24);
+}
+
+.encomenda-viewer-card {
+    min-height: 510px;
+
+    display: grid;
+    grid-template-rows: auto 1fr;
+}
+
+.encomenda-viewer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 14px 16px;
+
+    border-bottom: 1px solid rgba(255,255,255,0.070);
+}
+
+.encomenda-viewer-top h3,
+.encomenda-detalhe-card h3 {
+    margin: 0;
+
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 950;
+    letter-spacing: -0.2px;
+}
+
+.encomenda-viewer-top p {
+    margin: 4px 0 0;
+
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.encomenda-viewer-frame {
+    min-height: 0;
+    position: relative;
+
+    overflow: hidden;
+
+    border-radius: 0 0 20px 20px;
+
+    background:
+        radial-gradient(circle at 50% 45%, rgba(110, 182, 255, 0.085), transparent 36%),
+        #05070b;
+}
+
+.encomenda-viewer-frame canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.viewer-empty {
+    position: absolute;
+    inset: 0;
+
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 10px;
+
+    padding: 26px;
+
+    text-align: center;
+
+    color: var(--text-muted);
+}
+
+.viewer-empty strong {
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 950;
+}
+
+.viewer-empty span {
+    max-width: 440px;
+
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+/* =====================================================
+   CARDS DO MODAL
+===================================================== */
+
+.encomenda-detalhe-card {
+    display: grid;
+    gap: 12px;
+
+    padding: 16px;
+}
+
+.encomenda-detalhe-card p {
+    margin: 0;
+
+    color: var(--text-soft);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.encomenda-texto-longo {
+    white-space: pre-wrap;
+}
+
+.encomenda-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.encomenda-kpi {
+    min-height: 74px;
+
+    display: grid;
+    align-content: center;
+    gap: 6px;
+
+    padding: 11px;
+
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.070);
+
+    background:
+        linear-gradient(145deg, rgba(255,255,255,0.040), rgba(255,255,255,0.016));
+}
+
+.encomenda-kpi span,
+.modal-custos-grid span,
+.modal-info-list span {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 850;
+}
+
+.encomenda-kpi strong,
+.modal-custos-grid strong,
+.modal-info-list strong {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 950;
+    word-break: break-word;
+}
+
+.modal-custos-grid {
+    display: grid;
+    gap: 9px;
+}
+
+.modal-custos-grid div,
+.modal-info-list div {
+    display: grid;
+    gap: 5px;
+
+    padding: 10px;
+
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.065);
+
+    background: rgba(255,255,255,0.025);
+}
+
+.modal-custos-grid .total {
+    border-color: rgba(99, 255, 208, 0.18);
+
+    background:
+        linear-gradient(145deg, rgba(99, 255, 208, 0.055), rgba(255,255,255,0.020));
+}
+
+.modal-custos-grid .total strong {
+    color: #d0ffe3;
+    font-size: 16px;
+}
+
+.modal-info-list {
+    display: grid;
+    gap: 9px;
+}
+
+/* =====================================================
+   FICHEIROS NO MODAL
+===================================================== */
+
+.modal-encomenda-ficheiros {
+    display: grid;
+    gap: 9px;
+}
+
+.modal-ficheiro-card {
+    width: 100%;
+
+    display: grid;
+    gap: 5px;
+
+    padding: 12px;
+
+    text-align: left;
+
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.080);
+
+    background:
+        linear-gradient(145deg, rgba(255,255,255,0.040), rgba(255,255,255,0.014));
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.16s ease,
+        background 0.16s ease,
+        transform 0.16s ease;
+}
+
+.modal-ficheiro-card strong {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 950;
+}
+
+.modal-ficheiro-card span {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 760;
+}
+
+.modal-ficheiro-card:hover,
+.modal-ficheiro-card.active {
+    transform: translateY(-1px);
+
+    border-color: rgba(110, 182, 255, 0.28);
+
+    background:
+        linear-gradient(145deg, rgba(110, 182, 255, 0.070), rgba(154, 125, 255, 0.035));
+}
+
+.modal-ficheiro-download {
+    width: fit-content;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 7px 10px;
+
+    border-radius: 999px;
+    border: 1px solid rgba(99, 255, 208, 0.18);
+
+    background: rgba(99, 255, 208, 0.055);
+    color: #d0ffe3;
+
+    font-size: 11px;
+    font-weight: 900;
+
+    text-decoration: none;
+}
+
+.modal-ficheiro-download::before {
+    content: "⬇";
+    font-size: 10px;
+}
+
+.modal-ficheiro-download:hover {
+    border-color: rgba(99, 255, 208, 0.34);
+    background: rgba(99, 255, 208, 0.090);
+}
+
+/* =====================================================
+   COMPATIBILIDADE COM CLASSES ANTIGAS
+===================================================== */
+
+.encomenda-preco {
+    color: var(--accent-3);
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.encomenda-peso {
+    color: #dff0ff;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.encomenda-data {
+    color: var(--text-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.estado-encomenda,
+.order-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 6px 10px;
+
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.10);
+
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.estado-encomenda::before,
+.order-status::before {
+    content: "";
+
+    width: 7px;
+    height: 7px;
+
+    border-radius: 999px;
+
+    background: currentColor;
+
+    box-shadow:
+        0 0 12px currentColor;
+}
+
+/* =====================================================
+   ESTADO VAZIO
+===================================================== */
+
+.encomendas-empty {
+    height: 100%;
+    min-height: 320px;
+
+    display: grid;
+    place-items: center;
+
+    padding: 30px;
+
+    text-align: center;
+}
+
+.encomendas-empty h3 {
+    margin: 0 0 8px;
+
+    color: var(--text);
+    font-size: 22px;
+}
+
+.encomendas-empty p {
+    max-width: 520px;
+
+    margin: 0;
+
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+/* =====================================================
+   RESPONSIVO
+===================================================== */
+
+@media (max-width: 1450px) {
+    #page-encomendas .page-layout.with-form {
+        grid-template-columns: 360px minmax(0, 1fr);
+    }
+
+    #page-encomendas .encomendas-table-pro,
+    #page-encomendas .list-panel table {
+        min-width: 1220px;
+    }
+
+    .estado-encomenda-select {
+        width: 164px;
+        min-width: 164px;
+        max-width: 164px;
+    }
+
+    #page-encomendas .colgroup-estado {
+        width: 180px;
+    }
+}
+
+@media (max-width: 1200px) {
+    #page-encomendas .page-layout.with-form {
+        height: auto;
+        grid-template-columns: 1fr;
+    }
+
+    #page-encomendas .form-panel,
+    #page-encomendas .list-panel {
+        overflow: visible;
+    }
+
+    #formEncomenda {
+        height: auto;
+        max-height: none;
+
+        overflow: visible;
+    }
+
+    #page-encomendas .list-panel .table-wrap {
+        max-height: 620px;
+    }
+
+    .encomenda-detalhe-body {
+        grid-template-columns: 1fr;
+        overflow: auto;
+    }
+
+    .encomenda-detalhe-main,
+    .encomenda-detalhe-side {
+        overflow: visible;
+    }
+
+    .encomenda-viewer-card {
+        min-height: 460px;
+    }
+}
+
+@media (max-width: 760px) {
+    #page-encomendas .color-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #page-encomendas .encomendas-table-pro,
+    #page-encomendas .list-panel table {
+        min-width: 1120px;
+    }
+
+    .encomenda-detalhe-modal-box {
+        width: 96vw;
+        height: 96vh;
+    }
+
+    .encomenda-detalhe-body {
+        padding: 12px;
+    }
+
+    .encomenda-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .encomenda-viewer-card {
+        min-height: 380px;
+    }
+}
+
+@media (max-width: 520px) {
+    #formEncomenda button {
+        width: 100%;
+    }
+
+    #page-encomendas .list-panel .table-wrap {
+        max-height: 560px;
+    }
+
+    .encomenda-viewer-card {
+        min-height: 330px;
+    }
+}
+/* tabela */
+.encomendas-table-pro {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+
+/* células da tabela */
+.encomendas-table-pro th,
+.encomendas-table-pro td {
+    overflow: visible;
+    vertical-align: middle;
+}
+
+/* coluna do estado */
+.encomendas-table-pro .col-estado {
+    min-width: 150px;
+    width: 150px;
+    overflow: visible;
+}
+
+/* select do estado */
+.estado-encomenda-select {
+    width: 100%;
+    min-width: 140px;
+    max-width: none;
+    box-sizing: border-box;
+
+    padding: 8px 34px 8px 12px;
+    border-radius: 999px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* garantir que a linha não corta o select */
+.encomenda-row {
+    overflow: visible;
+}
+
+/* se tiveres wrapper da tabela */
+.lista-encomendas,
+.lista-encomendas-wrap,
+.encomendas-table-wrap,
+.table-responsive {
+    overflow-x: auto;
+    overflow-y: visible;
+}

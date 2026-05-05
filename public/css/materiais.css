@@ -1,0 +1,606 @@
+/* =====================================================
+   3D MANAGER - MATERIAIS.CSS
+   Página: Materiais
+   Deve ser carregado depois do app.css
+===================================================== */
+
+/* =====================================================
+   LAYOUT DA PÁGINA
+===================================================== */
+
+.page-layout.with-form,
+.materials-layout,
+.materiais-layout {
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 390px minmax(0, 1fr);
+    gap: 18px;
+}
+
+.form-panel,
+.material-form-panel {
+    min-height: 0;
+    overflow: auto;
+}
+
+.list-panel,
+.material-list-panel {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* =====================================================
+   PAINEL DO FORMULÁRIO
+===================================================== */
+
+#formMaterial,
+.material-form,
+.materiais-form {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+}
+
+#formMaterial .form-grid,
+.material-form .form-grid,
+.materiais-form .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#formMaterial .full,
+.material-form .full,
+.materiais-form .full {
+    grid-column: 1 / -1;
+}
+
+.material-form-actions,
+.materiais-form-actions,
+#formMaterial .form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.material-form-actions .msg-form,
+.materiais-form-actions .msg-form,
+#formMaterial .msg-form {
+    flex: 1 1 220px;
+}
+
+/* =====================================================
+   CAMPOS ESPECÍFICOS DE MATERIAL
+===================================================== */
+
+.material-price-row,
+.material-density-row,
+.material-stock-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 92px;
+    gap: 10px;
+    align-items: end;
+}
+
+.material-unit-pill {
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    padding: 0 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(110, 182, 255, 0.16);
+    background: rgba(110, 182, 255, 0.07);
+    color: #dff0ff;
+    font-size: 12px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.material-color-preview {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.10);
+    background:
+        linear-gradient(145deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+}
+
+.material-color-swatch {
+    width: 44px;
+    min-height: 44px;
+    background: var(--accent);
+}
+
+.material-color-preview span {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =====================================================
+   RESUMO / KPI DE MATERIAIS
+===================================================== */
+
+.materials-summary,
+.materiais-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.material-summary-card,
+.materiais-summary-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 92px;
+    border-radius: 18px;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background:
+        linear-gradient(145deg, rgba(18, 24, 33, 0.86), rgba(10, 14, 20, 0.94)),
+        radial-gradient(circle at 90% 12%, rgba(110, 182, 255, 0.10), transparent 28%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.05),
+        0 16px 38px rgba(0,0,0,0.28);
+}
+
+.material-summary-card::before,
+.materiais-summary-card::before {
+    content: "";
+    position: absolute;
+    right: -28px;
+    bottom: -28px;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    border: 1px solid rgba(110, 182, 255, 0.12);
+    background: rgba(110, 182, 255, 0.03);
+}
+
+.material-summary-card span,
+.materiais-summary-card span {
+    position: relative;
+    z-index: 1;
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.material-summary-card strong,
+.materiais-summary-card strong {
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin-top: 8px;
+    color: var(--text);
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: -0.7px;
+}
+
+/* =====================================================
+   LISTA / TABELA DE MATERIAIS
+===================================================== */
+
+#listaMateriais,
+#listaMateriaisTabela {
+    min-height: 0;
+}
+
+.materials-table,
+.materiais-table {
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+}
+
+.materials-table table,
+.materiais-table table {
+    width: 100%;
+    min-width: 900px;
+}
+
+#listaMateriais td,
+#listaMateriaisTabela td {
+    vertical-align: middle;
+}
+
+.material-name-cell {
+    display: grid;
+    gap: 4px;
+}
+
+.material-name-cell strong {
+    color: var(--text);
+    font-size: 14px;
+}
+
+.material-name-cell span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.material-type-badge {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(110, 182, 255, 0.18);
+    background: rgba(110, 182, 255, 0.08);
+    color: #dff0ff;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.material-price {
+    color: var(--accent-3);
+    font-weight: 900;
+}
+
+.material-stock-ok {
+    color: var(--success);
+    font-weight: 800;
+}
+
+.material-stock-low {
+    color: var(--warning);
+    font-weight: 800;
+}
+
+.material-stock-empty {
+    color: var(--danger);
+    font-weight: 800;
+}
+
+/* =====================================================
+   CARDS DE MATERIAIS
+===================================================== */
+
+.materials-card-list,
+.materiais-card-list {
+    min-height: 0;
+    overflow: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: 12px;
+}
+
+.material-card,
+.materia-card {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    gap: 12px;
+    border-radius: 18px;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background:
+        linear-gradient(145deg, rgba(20, 27, 37, 0.84), rgba(10, 14, 20, 0.94)),
+        radial-gradient(circle at 88% 0%, rgba(110, 182, 255, 0.08), transparent 30%);
+    transition: 0.18s ease;
+}
+
+.material-card:hover,
+.materia-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(110, 182, 255, 0.24);
+    background:
+        linear-gradient(145deg, rgba(24, 32, 44, 0.92), rgba(12, 17, 25, 0.97)),
+        radial-gradient(circle at 88% 0%, rgba(110, 182, 255, 0.12), transparent 30%);
+}
+
+.material-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.material-card-head h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 15px;
+    letter-spacing: -0.2px;
+}
+
+.material-card-head p {
+    margin: 4px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.material-card-icon {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    border-radius: 15px;
+    background:
+        linear-gradient(145deg, rgba(110, 182, 255, 0.95), rgba(154, 125, 255, 0.82));
+    box-shadow:
+        0 12px 26px rgba(110, 182, 255, 0.18),
+        inset 0 1px 0 rgba(255,255,255,0.25);
+    font-size: 22px;
+}
+
+.material-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.material-card-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.material-card-detail {
+    padding: 10px;
+    border-radius: 13px;
+    border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.025);
+}
+
+.material-card-detail span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.material-card-detail strong {
+    display: block;
+    margin-top: 4px;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.material-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 2px;
+}
+
+/* =====================================================
+   FILTROS / PESQUISA
+===================================================== */
+
+.materials-toolbar,
+.materiais-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.materials-toolbar-left,
+.materials-toolbar-right,
+.materiais-toolbar-left,
+.materiais-toolbar-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.materials-toolbar input,
+.materials-toolbar select,
+.materiais-toolbar input,
+.materiais-toolbar select {
+    min-width: 220px;
+}
+
+/* =====================================================
+   MODAL DE MATERIAL
+===================================================== */
+
+.material-modal-box,
+.materiais-modal-box {
+    width: min(980px, 100%);
+    height: min(820px, 96vh);
+}
+
+.material-modal-body,
+.materiais-modal-body {
+    display: block;
+    overflow: auto;
+}
+
+.material-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 16px;
+}
+
+.material-detail-card {
+    border-radius: 18px;
+    padding: 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+}
+
+.material-detail-card h3 {
+    margin: 0 0 10px;
+    color: var(--text);
+}
+
+.material-detail-card p {
+    margin: 7px 0;
+    color: var(--text-soft);
+    line-height: 1.5;
+}
+
+/* =====================================================
+   ESTADOS VAZIOS
+===================================================== */
+
+.material-empty-state,
+.materiais-empty-state {
+    min-height: 280px;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 12px;
+    text-align: center;
+    padding: 28px;
+    color: var(--text-muted);
+}
+
+.material-empty-icon {
+    width: 82px;
+    height: 82px;
+    display: grid;
+    place-items: center;
+    border-radius: 26px;
+    font-size: 40px;
+    background:
+        linear-gradient(145deg, rgba(110, 182, 255, 0.16), rgba(154, 125, 255, 0.10));
+    border: 1px solid rgba(110, 182, 255, 0.20);
+}
+
+.material-empty-state h3,
+.materiais-empty-state h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 21px;
+}
+
+.material-empty-state p,
+.materiais-empty-state p {
+    margin: 0;
+    max-width: 460px;
+    line-height: 1.5;
+}
+
+/* =====================================================
+   RESPONSIVO
+===================================================== */
+
+@media (max-width: 1400px) {
+    .materials-card-list,
+    .materiais-card-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .materials-summary,
+    .materiais-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1200px) {
+    .page-layout.with-form,
+    .materials-layout,
+    .materiais-layout {
+        height: auto;
+        grid-template-columns: 1fr;
+    }
+
+    .form-panel,
+    .material-form-panel,
+    .list-panel,
+    .material-list-panel {
+        overflow: visible;
+    }
+
+    .materials-card-list,
+    .materiais-card-list {
+        overflow: visible;
+    }
+
+    .materials-table,
+    .materiais-table {
+        max-height: 560px;
+    }
+}
+
+@media (max-width: 850px) {
+    #formMaterial .form-grid,
+    .material-form .form-grid,
+    .materiais-form .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .materials-card-list,
+    .materiais-card-list {
+        grid-template-columns: 1fr;
+    }
+
+    .materials-toolbar,
+    .materiais-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .materials-toolbar-left,
+    .materials-toolbar-right,
+    .materiais-toolbar-left,
+    .materiais-toolbar-right {
+        width: 100%;
+    }
+
+    .materials-toolbar input,
+    .materials-toolbar select,
+    .materiais-toolbar input,
+    .materiais-toolbar select {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .material-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    .materials-summary,
+    .materiais-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .material-card-details {
+        grid-template-columns: 1fr;
+    }
+
+    .material-price-row,
+    .material-density-row,
+    .material-stock-row {
+        grid-template-columns: 1fr;
+    }
+
+    .materials-table table,
+    .materiais-table table {
+        min-width: 760px;
+    }
+
+    .material-form-actions,
+    .materiais-form-actions,
+    #formMaterial .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .material-form-actions button,
+    .materiais-form-actions button,
+    #formMaterial .form-actions button {
+        width: 100%;
+    }
+}

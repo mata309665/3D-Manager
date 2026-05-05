@@ -1,0 +1,2306 @@
+require('dotenv').config();
+
+const express = require('express');
+const path = require('path');
+const fs = require('fs');
+const sqlite3 = require('sqlite3').verbose();
+const multer = require('multer');
+const { GoogleGenAI } = require('@google/genai');
+
+// =====================================================
+// MÓDULOS DA IMPRESSORA
+// =====================================================
+
+const {
+    criarHandlerStatusImpressora,
+    obterSessaoMQTT,
+    esperarMQTT,
+    pedirEstadoCompletoMQTT,
+    fecharSessoesMQTT
+} = require('./modules/status_impressao');
+
+const {
+    criarHandlerComandoImpressora
+} = require('./modules/comandos_impressora');
+
+const {
+    criarHandlerListarFicheirosImpressora,
+    criarHandlerListarTimelapsesImpressora,
+    criarHandlerDownloadFicheiroFTP
+} = require('./modules/ftp_impressora');
+
+const {
+    criarHandlerCameraMJPEG
+} = require('./modules/camera_impressora');
+
+// =====================================================
+// APP
+// =====================================================
+
+const app = express();
+const PORT = process.env.PORT || 4000;
+
+const FFMPEG_PATH = process.env.FFMPEG_PATH || 'ffmpeg';
+
+// =====================================================
+// PASTAS DO PROJECTO
+// =====================================================
+
+const ROOT_DIR = __dirname;
+const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
+const UPLOADS_DIR = path.join(ROOT_DIR, 'uploads');
+const MODELOS_DIR = path.join(UPLOADS_DIR, 'modelos');
+const FOTOS_DIR = path.join(UPLOADS_DIR, 'fotos');
+const PRINT_FILES_DIR = path.join(UPLOADS_DIR, 'print_files');
+const DATABASE_DIR = path.join(ROOT_DIR, 'database');
+const DB_PATH = path.join(DATABASE_DIR, '3d_manager.db');
+
+[
+    PUBLIC_DIR,
+    UPLOADS_DIR,
+    MODELOS_DIR,
+    FOTOS_DIR,
+    PRINT_FILES_DIR,
+    DATABASE_DIR
+].forEach(dir => {
+    if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+    }
+});
+
+// =====================================================
+// GEMINI / IA3D
+// =====================================================
+
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+let ai = null;
+
+if (GEMINI_API_KEY) {
+    ai = new GoogleGenAI({
+        apiKey: GEMINI_API_KEY
+    });
+} else {
+    console.warn('AVISO: GEMINI_API_KEY não definida no ficheiro .env');
+}
+
+// =====================================================
+// BASE DE DADOS
+// =====================================================
+
+const db = new sqlite3.Database(DB_PATH);
+
+db.serialize(() => {
+    db.run(`PRAGMA foreign_keys = ON`);
+
+    db.run(`
+        CREATE TABLE IF NOT EXISTS pecas_3d (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nome_peca TEXT NOT NULL,
+            valor_peca REAL DEFAULT 0,
+            notas TEXT,
+            nome_original TEXT NOT NULL,
+            nome_guardado TEXT NOT NULL,
+            caminho TEXT NOT NULL,
+            extensao TEXT NOT NULL,
+            tamanho INTEGER DEFAULT 0,
+            criado_em TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    `);
+
+    db.run(`
+        CREATE TABLE IF NOT EXISTS pecas_fotos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            peca_id INTEGER NOT NULL,
+            nome_original TEXT NOT NULL,
+            nome_guardado TEXT NOT NULL,
+            caminho TEXT NOT NULL,
+            criado_em TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (peca_id) REFERENCES pecas_3d(id) ON DELETE CASCADE
+        )
+    `);
+
+    db.run(`
+        CREATE TABLE IF NOT EXISTS materiais_base (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nome_material TEXT NOT NULL,
+            marca TEXT,
+            referencia TEXT,
+            preco REAL DEFAULT 0,
+            url TEXT,
+            notas TEXT,
+            criado_em TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    `);
+
+    db.run(`
+        CREATE TABLE IF NOT EXISTS filamentos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nome_material TEXT NOT NULL,
+            tipo_filamento TEXT,
+            marca TEXT,
+            cor TEXT,
+            preco_kg REAL DEFAULT 0,
+            url TEXT,
+            qtd_minima_stock REAL DEFAULT 0,
+            notas TEXT,
+            criado_em TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    `);
+
+    db.run(`
+        CREATE TABLE IF NOT EXISTS encomendas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            cliente TEXT NOT NULL,
+            contacto TEXT,
+            descricao TEXT,
+            estado TEXT DEFAULT 'Pendente',
+            material TEXT,
+            ficheiros_ids TEXT,
+            cores TEXT,
+            peso_gramas REAL DEFAULT 0,
+            custo_base_peso REAL DEFAULT 0,
+            tem_valor_agregado INTEGER DEFAULT 0,
+            descricao_valor_agregado TEXT,
+            valor_agregado REAL DEFAULT 0,
+            tem_mao_obra INTEGER DEFAULT 1,
+            valor_mao_obra REAL DEFAULT 2,
+            preco_estimado REAL DEFAULT 0,
+            data_entrada TEXT,
+            notas TEXT,
+            criado_em TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    `);
+
+    db.run(`
+        CREATE TABLE IF NOT EXISTS impressoras (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nome TEXT NOT NULL,
+            fabricante TEXT DEFAULT 'Bambu Lab',
+            modelo TEXT,
+            tipo TEXT DEFAULT 'FDM',
+            estado TEXT DEFAULT 'Offline',
+            ip TEXT,
+            access_code TEXT,
+            serial_number TEXT,
+            porta_mqtt INTEGER DEFAULT 8883,
+            porta_camera INTEGER DEFAULT 322,
+            porta_ftp INTEGER DEFAULT 990,
+            camera_tipo TEXT DEFAULT 'RTSPS',
+            camera_path TEXT DEFAULT '',
+            url_camera TEXT,
+            url_interface TEXT,
+            volume_impressao TEXT,
+            ultimo_estado_json TEXT,
+            ultima_leitura_em TEXT,
+            notas TEXT,
+            criado_em TEXT DEFAULT CURRENT_TIMESTAMP,
+            atualizado_em TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    `);
+
+    db.run(`
+        CREATE TABLE IF NOT EXISTS impressora_ficheiros (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            impressora_id INTEGER NOT NULL,
+            nome_original TEXT NOT NULL,
+            nome_guardado TEXT NOT NULL,
+            caminho TEXT NOT NULL,
+            tamanho INTEGER DEFAULT 0,
+            tipo TEXT,
+            origem TEXT DEFAULT 'local',
+            criado_em TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (impressora_id) REFERENCES impressoras(id) ON DELETE CASCADE
+        )
+    `);
+
+    db.run(`
+        CREATE TABLE IF NOT EXISTS impressora_eventos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            impressora_id INTEGER NOT NULL,
+            tipo TEXT NOT NULL,
+            mensagem TEXT,
+            dados_json TEXT,
+            criado_em TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (impressora_id) REFERENCES impressoras(id) ON DELETE CASCADE
+        )
+    `);
+
+    db.run(`
+        CREATE TABLE IF NOT EXISTS settings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            chave TEXT UNIQUE NOT NULL,
+            valor TEXT,
+            atualizado_em TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    `);
+
+    // Colunas antigas / migração segura
+    garantirColuna('impressoras', 'fabricante', `TEXT DEFAULT 'Bambu Lab'`);
+    garantirColuna('impressoras', 'access_code', `TEXT`);
+    garantirColuna('impressoras', 'serial_number', `TEXT`);
+    garantirColuna('impressoras', 'porta_mqtt', `INTEGER DEFAULT 8883`);
+    garantirColuna('impressoras', 'porta_camera', `INTEGER DEFAULT 322`);
+    garantirColuna('impressoras', 'porta_ftp', `INTEGER DEFAULT 990`);
+    garantirColuna('impressoras', 'camera_tipo', `TEXT DEFAULT 'RTSPS'`);
+    garantirColuna('impressoras', 'camera_path', `TEXT DEFAULT ''`);
+    garantirColuna('impressoras', 'ultimo_estado_json', `TEXT`);
+    garantirColuna('impressoras', 'ultima_leitura_em', `TEXT`);
+    garantirColuna('impressoras', 'atualizado_em', `TEXT DEFAULT CURRENT_TIMESTAMP`);
+
+    // Novas colunas das encomendas
+    garantirColuna('encomendas', 'custo_base_peso', `REAL DEFAULT 0`);
+    garantirColuna('encomendas', 'tem_valor_agregado', `INTEGER DEFAULT 0`);
+    garantirColuna('encomendas', 'descricao_valor_agregado', `TEXT`);
+    garantirColuna('encomendas', 'valor_agregado', `REAL DEFAULT 0`);
+    garantirColuna('encomendas', 'tem_mao_obra', `INTEGER DEFAULT 1`);
+    garantirColuna('encomendas', 'valor_mao_obra', `REAL DEFAULT 2`);
+});
+
+function garantirColuna(tabela, coluna, definicao) {
+    db.all(`PRAGMA table_info(${tabela})`, [], (err, rows) => {
+        if (err) {
+            console.warn(`Não foi possível verificar a tabela ${tabela}:`, err.message);
+            return;
+        }
+
+        const existe = rows.some(row => row.name === coluna);
+
+        if (!existe) {
+            db.run(`ALTER TABLE ${tabela} ADD COLUMN ${coluna} ${definicao}`, [], erro => {
+                if (erro) {
+                    console.warn(`Não foi possível adicionar coluna ${coluna}:`, erro.message);
+                }
+            });
+        }
+    });
+}
+
+// =====================================================
+// PROMISE HELPERS
+// =====================================================
+
+function dbGet(sql, params = []) {
+    return new Promise((resolve, reject) => {
+        db.get(sql, params, (err, row) => {
+            if (err) reject(err);
+            else resolve(row);
+        });
+    });
+}
+
+function dbAll(sql, params = []) {
+    return new Promise((resolve, reject) => {
+        db.all(sql, params, (err, rows) => {
+            if (err) reject(err);
+            else resolve(rows || []);
+        });
+    });
+}
+
+function dbRun(sql, params = []) {
+    return new Promise((resolve, reject) => {
+        db.run(sql, params, function (err) {
+            if (err) reject(err);
+            else resolve(this);
+        });
+    });
+}
+
+// =====================================================
+// MIDDLEWARE
+// =====================================================
+
+app.use(express.json({ limit: '80mb' }));
+app.use(express.urlencoded({ extended: true, limit: '80mb' }));
+app.use(express.static(PUBLIC_DIR));
+app.use('/uploads', express.static(UPLOADS_DIR));
+
+// =====================================================
+// MULTER
+// =====================================================
+
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        if (file.fieldname === 'modelo') {
+            cb(null, MODELOS_DIR);
+            return;
+        }
+
+        if (file.fieldname === 'ficheiro_impressao') {
+            const impressoraId = String(req.params.id || 'sem_impressora');
+            const pasta = path.join(PRINT_FILES_DIR, impressoraId);
+
+            if (!fs.existsSync(pasta)) {
+                fs.mkdirSync(pasta, { recursive: true });
+            }
+
+            cb(null, pasta);
+            return;
+        }
+
+        cb(null, FOTOS_DIR);
+    },
+
+    filename: function (req, file, cb) {
+        const ext = path.extname(file.originalname).toLowerCase();
+
+        const base = path
+            .basename(file.originalname, ext)
+            .replace(/[^\w\-]+/g, '_')
+            .substring(0, 80);
+
+        cb(null, `${Date.now()}_${base}${ext}`);
+    }
+});
+
+const upload = multer({
+    storage,
+    limits: {
+        fileSize: 700 * 1024 * 1024
+    },
+    fileFilter: function (req, file, cb) {
+        const ext = path.extname(file.originalname).toLowerCase();
+
+        const modelosPermitidos = ['.stl', '.obj'];
+        const fotosPermitidas = ['.jpg', '.jpeg', '.png', '.webp'];
+        const impressaoPermitidos = ['.3mf', '.gcode', '.gco', '.stl'];
+
+        if (file.fieldname === 'modelo' && !modelosPermitidos.includes(ext)) {
+            return cb(new Error('Só são permitidos ficheiros STL ou OBJ.'));
+        }
+
+        if (file.fieldname === 'fotos' && !fotosPermitidas.includes(ext)) {
+            return cb(new Error('Só são permitidas fotos JPG, JPEG, PNG ou WEBP.'));
+        }
+
+        if (file.fieldname === 'ficheiro_impressao' && !impressaoPermitidos.includes(ext)) {
+            return cb(new Error('Só são permitidos ficheiros 3MF, GCODE, GCO ou STL.'));
+        }
+
+        cb(null, true);
+    }
+});
+
+// =====================================================
+// PÁGINAS
+// =====================================================
+
+app.get('/', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
+app.get('/pecas', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'pecas.html')));
+app.get('/materiais', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'materiais.html')));
+app.get('/filamentos', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'filamentos.html')));
+app.get('/encomendas', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'encomendas.html')));
+app.get('/impressoras', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'impressoras.html')));
+app.get('/settings', (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'settings.html')));
+
+// =====================================================
+// DASHBOARD
+// =====================================================
+
+app.get('/api/dashboard', async (req, res) => {
+    try {
+        const totalPecas = await dbGet(`SELECT COUNT(*) AS total FROM pecas_3d`);
+        const totalMateriais = await dbGet(`SELECT COUNT(*) AS total FROM materiais_base`);
+        const totalFilamentos = await dbGet(`SELECT COUNT(*) AS total FROM filamentos`);
+        const totalEncomendas = await dbGet(`SELECT COUNT(*) AS total FROM encomendas`);
+        const totalImpressoras = await dbGet(`SELECT COUNT(*) AS total FROM impressoras`);
+
+        const abertas = await dbGet(`
+            SELECT COUNT(*) AS total
+            FROM encomendas
+            WHERE estado NOT IN ('Concluída', 'Cancelado', 'Cancelada', 'Entregue')
+        `);
+
+        const demoradas = await dbAll(`
+            SELECT *,
+            CAST(julianday('now') - julianday(COALESCE(NULLIF(data_entrada, ''), criado_em)) AS INTEGER) AS dias_aberta
+            FROM encomendas
+            WHERE estado NOT IN ('Concluída', 'Cancelado', 'Cancelada', 'Entregue')
+            ORDER BY dias_aberta DESC, criado_em ASC
+            LIMIT 10
+        `);
+
+        const estados = await dbAll(`
+            SELECT estado, COUNT(*) AS total
+            FROM encomendas
+            GROUP BY estado
+            ORDER BY total DESC
+        `);
+
+        const impressoras = await dbAll(`
+            SELECT *
+            FROM impressoras
+            ORDER BY criado_em DESC
+            LIMIT 8
+        `);
+
+        res.json({
+            total_pecas: totalPecas.total,
+            total_materiais: totalMateriais.total,
+            total_filamentos: totalFilamentos.total,
+            total_encomendas: totalEncomendas.total,
+            total_impressoras: totalImpressoras.total,
+            encomendas_abertas: abertas.total,
+            mais_demoradas: demoradas.map(normalizarEncomendaParaSaida),
+            estados_encomendas: estados,
+            impressoras: impressoras.map(normalizarImpressoraParaSaida)
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+// =====================================================
+// IA3D - CONTEXTO DO SISTEMA
+// =====================================================
+
+async function obterContextoIA3D() {
+    const totalPecas = await dbGet(`SELECT COUNT(*) AS total FROM pecas_3d`);
+    const totalMateriais = await dbGet(`SELECT COUNT(*) AS total FROM materiais_base`);
+    const totalFilamentos = await dbGet(`SELECT COUNT(*) AS total FROM filamentos`);
+    const totalEncomendas = await dbGet(`SELECT COUNT(*) AS total FROM encomendas`);
+    const totalImpressoras = await dbGet(`SELECT COUNT(*) AS total FROM impressoras`);
+
+    const encomendasAbertas = await dbGet(`
+        SELECT COUNT(*) AS total
+        FROM encomendas
+        WHERE estado NOT IN ('Concluída', 'Cancelado', 'Cancelada', 'Entregue')
+    `);
+
+    const pecasRecentes = await dbAll(`
+        SELECT id, nome_peca, valor_peca, extensao, tamanho, caminho, nome_original, nome_guardado, notas, criado_em
+        FROM pecas_3d
+        ORDER BY criado_em DESC
+        LIMIT 40
+    `);
+
+    const materiais = await dbAll(`
+        SELECT id, nome_material, marca, referencia, preco, url, notas, criado_em
+        FROM materiais_base
+        ORDER BY criado_em DESC
+        LIMIT 40
+    `);
+
+    const filamentos = await dbAll(`
+        SELECT id, nome_material, tipo_filamento, marca, cor, preco_kg, qtd_minima_stock, url, notas, criado_em
+        FROM filamentos
+        ORDER BY criado_em DESC
+        LIMIT 60
+    `);
+
+    const encomendas = await dbAll(`
+        SELECT *
+        FROM encomendas
+        ORDER BY criado_em DESC
+        LIMIT 80
+    `);
+
+    const impressoras = await dbAll(`
+        SELECT *
+        FROM impressoras
+        ORDER BY criado_em DESC
+        LIMIT 40
+    `);
+
+    const settingsRows = await dbAll(`
+        SELECT chave, valor
+        FROM settings
+        ORDER BY chave ASC
+    `);
+
+    const settings = {};
+
+    settingsRows.forEach(row => {
+        settings[row.chave] = safeJson(row.valor, row.valor);
+    });
+
+    const estruturaProjecto = obterEstruturaProjectoIA3D();
+    const ficheirosProjecto = obterConteudoFicheirosProjectoIA3D();
+
+    return {
+        resumo: {
+            total_pecas: totalPecas.total,
+            total_materiais: totalMateriais.total,
+            total_filamentos: totalFilamentos.total,
+            total_encomendas: totalEncomendas.total,
+            total_impressoras: totalImpressoras.total,
+            encomendas_abertas: encomendasAbertas.total
+        },
+        pecas_recentes: pecasRecentes,
+        materiais,
+        filamentos,
+        encomendas: encomendas.map(normalizarEncomendaParaSaida),
+        impressoras: impressoras.map(normalizarImpressoraParaSaida),
+        definicoes: settings,
+        estrutura_projecto: estruturaProjecto,
+        ficheiros_projecto: ficheirosProjecto
+    };
+}
+
+app.get('/api/ia3d/contexto', async (req, res) => {
+    try {
+        res.json(await obterContextoIA3D());
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.post('/api/ia3d', async (req, res) => {
+    try {
+        if (!ai) {
+            return res.status(500).json({
+                erro: 'A IA3D ainda não está configurada. Falta a GEMINI_API_KEY no ficheiro .env.'
+            });
+        }
+
+        const mensagem = String(req.body.mensagem || '').trim();
+
+        if (!mensagem) {
+            return res.status(400).json({
+                erro: 'Escreve uma pergunta para a IA3D.'
+            });
+        }
+
+        const historico = Array.isArray(req.body.historico)
+            ? req.body.historico.slice(-14)
+            : [];
+
+        const pagina = String(req.body.pagina || '').trim() || 'desconhecida';
+        const contextoDados = await obterContextoIA3D();
+
+        const contextoSistema = `
+Tu és a IA3D, uma assistente técnica do sistema local "3D Manager".
+Responde sempre em português de Portugal.
+Usa linguagem profissional, directa e clara.
+Analisa os dados reais da base de dados e a estrutura real dos ficheiros do projecto.
+Quando não tiveres informação suficiente, diz claramente o que falta.
+Não inventes dados técnicos que não estejam no contexto.
+
+DADOS REAIS DO SISTEMA:
+${JSON.stringify(contextoDados, null, 2)}
+
+Página actual:
+${pagina}
+
+Histórico recente:
+${JSON.stringify(historico, null, 2)}
+
+Pergunta do utilizador:
+${mensagem}
+`;
+
+        const resposta = await ai.models.generateContent({
+            model: 'gemini-2.5-flash',
+            contents: [
+                {
+                    role: 'user',
+                    parts: [{ text: contextoSistema }]
+                }
+            ]
+        });
+
+        res.json({
+            sucesso: true,
+            resposta: resposta.text || 'Não consegui gerar uma resposta neste momento.',
+            contexto_resumo: contextoDados.resumo
+        });
+
+    } catch (err) {
+        console.error('Erro IA3D:', err);
+
+        res.status(500).json({
+            erro: 'Erro ao comunicar com a IA3D.'
+        });
+    }
+});
+
+// =====================================================
+// IA3D - LEITURA SEGURA DA ESTRUTURA DO PROJECTO
+// =====================================================
+
+function obterEstruturaProjectoIA3D() {
+    const pastasPermitidas = [
+        PUBLIC_DIR,
+        path.join(PUBLIC_DIR, 'css'),
+        path.join(PUBLIC_DIR, 'js'),
+        path.join(ROOT_DIR, 'modules')
+    ];
+
+    const resultado = [];
+
+    pastasPermitidas.forEach(pasta => {
+        if (!fs.existsSync(pasta)) return;
+
+        const relPasta = path.relative(ROOT_DIR, pasta) || '.';
+
+        try {
+            const itens = fs.readdirSync(pasta, { withFileTypes: true })
+                .filter(item => !item.name.startsWith('.'))
+                .map(item => ({
+                    nome: item.name,
+                    tipo: item.isDirectory() ? 'pasta' : 'ficheiro',
+                    caminho: path.join(relPasta, item.name).replace(/\\/g, '/')
+                }));
+
+            resultado.push({
+                pasta: relPasta.replace(/\\/g, '/'),
+                itens
+            });
+
+        } catch (err) {
+            resultado.push({
+                pasta: relPasta.replace(/\\/g, '/'),
+                erro: err.message
+            });
+        }
+    });
+
+    return resultado;
+}
+
+function obterConteudoFicheirosProjectoIA3D() {
+    const ficheirosPermitidos = [
+        path.join(PUBLIC_DIR, 'index.html'),
+        path.join(PUBLIC_DIR, 'css', 'app.css'),
+        path.join(PUBLIC_DIR, 'css', 'index.css'),
+        path.join(PUBLIC_DIR, 'css', 'pecas.css'),
+        path.join(PUBLIC_DIR, 'css', 'materiais.css'),
+        path.join(PUBLIC_DIR, 'css', 'filamentos.css'),
+        path.join(PUBLIC_DIR, 'css', 'encomendas.css'),
+        path.join(PUBLIC_DIR, 'css', 'impressoras.css'),
+        path.join(PUBLIC_DIR, 'css', 'settings.css'),
+        path.join(PUBLIC_DIR, 'js', 'common.js'),
+        path.join(PUBLIC_DIR, 'js', 'dashboard.js'),
+        path.join(PUBLIC_DIR, 'js', 'pecas.js'),
+        path.join(PUBLIC_DIR, 'js', 'materiais.js'),
+        path.join(PUBLIC_DIR, 'js', 'filamentos.js'),
+        path.join(PUBLIC_DIR, 'js', 'encomendas.js'),
+        path.join(PUBLIC_DIR, 'js', 'impressoras.js'),
+        path.join(PUBLIC_DIR, 'js', 'settings.js'),
+        path.join(ROOT_DIR, 'modules', 'status_impressao.js'),
+        path.join(ROOT_DIR, 'modules', 'comandos_impressora.js'),
+        path.join(ROOT_DIR, 'modules', 'ftp_impressora.js'),
+        path.join(ROOT_DIR, 'modules', 'camera_impressora.js')
+    ];
+
+    const maxCaracteresPorFicheiro = 16000;
+
+    return ficheirosPermitidos
+        .filter(ficheiro => fs.existsSync(ficheiro))
+        .map(ficheiro => {
+            try {
+                const stat = fs.statSync(ficheiro);
+                const rel = path.relative(ROOT_DIR, ficheiro).replace(/\\/g, '/');
+
+                if (stat.size > 900 * 1024) {
+                    return {
+                        caminho: rel,
+                        tamanho: stat.size,
+                        conteudo: '[Ficheiro demasiado grande para análise directa.]'
+                    };
+                }
+
+                const conteudo = fs.readFileSync(ficheiro, 'utf8');
+
+                return {
+                    caminho: rel,
+                    tamanho: stat.size,
+                    conteudo: conteudo.slice(0, maxCaracteresPorFicheiro),
+                    truncado: conteudo.length > maxCaracteresPorFicheiro
+                };
+
+            } catch (err) {
+                return {
+                    caminho: path.relative(ROOT_DIR, ficheiro).replace(/\\/g, '/'),
+                    erro: err.message
+                };
+            }
+        });
+}
+
+// =====================================================
+// PEÇAS 3D
+// =====================================================
+
+app.post(
+    '/api/pecas',
+    upload.fields([
+        { name: 'modelo', maxCount: 1 },
+        { name: 'fotos', maxCount: 12 }
+    ]),
+    (req, res) => {
+        const modelo = req.files?.modelo?.[0];
+
+        if (!modelo) {
+            return res.status(400).json({
+                erro: 'Tens de adicionar um ficheiro STL ou OBJ.'
+            });
+        }
+
+        const { nome_peca, valor_peca, notas } = req.body;
+
+        if (!String(nome_peca || '').trim()) {
+            return res.status(400).json({
+                erro: 'O nome da peça é obrigatório.'
+            });
+        }
+
+        const ext = path.extname(modelo.originalname).toLowerCase();
+
+        db.run(
+            `
+            INSERT INTO pecas_3d
+            (nome_peca, valor_peca, notas, nome_original, nome_guardado, caminho, extensao, tamanho)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `,
+            [
+                String(nome_peca).trim(),
+                Number(valor_peca || 0),
+                notas || '',
+                modelo.originalname,
+                modelo.filename,
+                `/uploads/modelos/${modelo.filename}`,
+                ext,
+                modelo.size
+            ],
+            function (err) {
+                if (err) return erroServidor(res, err);
+
+                const pecaId = this.lastID;
+                const fotos = req.files?.fotos || [];
+
+                if (!fotos.length) {
+                    return res.json({
+                        sucesso: true,
+                        id: pecaId,
+                        mensagem: 'Peça 3D guardada com sucesso.'
+                    });
+                }
+
+                const stmt = db.prepare(`
+                    INSERT INTO pecas_fotos
+                    (peca_id, nome_original, nome_guardado, caminho)
+                    VALUES (?, ?, ?, ?)
+                `);
+
+                fotos.forEach(foto => {
+                    stmt.run([
+                        pecaId,
+                        foto.originalname,
+                        foto.filename,
+                        `/uploads/fotos/${foto.filename}`
+                    ]);
+                });
+
+                stmt.finalize(err2 => {
+                    if (err2) return erroServidor(res, err2);
+
+                    res.json({
+                        sucesso: true,
+                        id: pecaId,
+                        mensagem: 'Peça 3D e fotos guardadas com sucesso.'
+                    });
+                });
+            }
+        );
+    }
+);
+
+app.get('/api/pecas', (req, res) => {
+    db.all(
+        `
+        SELECT p.*, COUNT(f.id) AS total_fotos
+        FROM pecas_3d p
+        LEFT JOIN pecas_fotos f ON f.peca_id = p.id
+        GROUP BY p.id
+        ORDER BY p.criado_em DESC
+        `,
+        [],
+        (err, rows) => {
+            if (err) return erroServidor(res, err);
+            res.json(rows || []);
+        }
+    );
+});
+
+app.get('/api/pecas/:id', (req, res) => {
+    db.get(`SELECT * FROM pecas_3d WHERE id = ?`, [req.params.id], (err, peca) => {
+        if (err) return erroServidor(res, err);
+
+        if (!peca) {
+            return res.status(404).json({
+                erro: 'Peça não encontrada.'
+            });
+        }
+
+        db.all(
+            `SELECT * FROM pecas_fotos WHERE peca_id = ? ORDER BY criado_em DESC`,
+            [req.params.id],
+            (err2, fotos) => {
+                if (err2) return erroServidor(res, err2);
+
+                res.json({
+                    ...peca,
+                    fotos: fotos || []
+                });
+            }
+        );
+    });
+});
+
+app.delete('/api/pecas/:id', (req, res) => {
+    db.get(`SELECT * FROM pecas_3d WHERE id = ?`, [req.params.id], (err, peca) => {
+        if (err) return erroServidor(res, err);
+
+        if (!peca) {
+            return res.status(404).json({
+                erro: 'Peça não encontrada.'
+            });
+        }
+
+        db.all(`SELECT * FROM pecas_fotos WHERE peca_id = ?`, [req.params.id], (err2, fotos) => {
+            if (err2) return erroServidor(res, err2);
+
+            apagarFicheiroSeExistir(path.join(MODELOS_DIR, peca.nome_guardado));
+
+            fotos.forEach(foto => {
+                apagarFicheiroSeExistir(path.join(FOTOS_DIR, foto.nome_guardado));
+            });
+
+            db.run(`DELETE FROM pecas_fotos WHERE peca_id = ?`, [req.params.id], err3 => {
+                if (err3) return erroServidor(res, err3);
+
+                db.run(`DELETE FROM pecas_3d WHERE id = ?`, [req.params.id], err4 => {
+                    if (err4) return erroServidor(res, err4);
+
+                    res.json({
+                        sucesso: true,
+                        mensagem: 'Peça eliminada com sucesso.'
+                    });
+                });
+            });
+        });
+    });
+});
+
+// =====================================================
+// MATERIAIS
+// =====================================================
+
+app.post('/api/materiais-base', async (req, res) => {
+    try {
+        const { nome_material, marca, referencia, preco, url, notas } = req.body;
+
+        if (!String(nome_material || '').trim()) {
+            return res.status(400).json({
+                erro: 'O nome do material é obrigatório.'
+            });
+        }
+
+        const result = await dbRun(
+            `
+            INSERT INTO materiais_base
+            (nome_material, marca, referencia, preco, url, notas)
+            VALUES (?, ?, ?, ?, ?, ?)
+            `,
+            [
+                String(nome_material).trim(),
+                marca || '',
+                referencia || '',
+                Number(preco || 0),
+                url || '',
+                notas || ''
+            ]
+        );
+
+        res.json({
+            sucesso: true,
+            id: result.lastID,
+            mensagem: 'Material guardado com sucesso.'
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.get('/api/materiais-base', async (req, res) => {
+    try {
+        res.json(await dbAll(`SELECT * FROM materiais_base ORDER BY criado_em DESC`));
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.get('/api/materiais-base/:id', async (req, res) => {
+    try {
+        const row = await dbGet(`SELECT * FROM materiais_base WHERE id = ?`, [req.params.id]);
+
+        if (!row) {
+            return res.status(404).json({
+                erro: 'Material não encontrado.'
+            });
+        }
+
+        res.json(row);
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.put('/api/materiais-base/:id', async (req, res) => {
+    try {
+        const { nome_material, marca, referencia, preco, url, notas } = req.body;
+
+        if (!String(nome_material || '').trim()) {
+            return res.status(400).json({
+                erro: 'O nome do material é obrigatório.'
+            });
+        }
+
+        await dbRun(
+            `
+            UPDATE materiais_base
+            SET nome_material = ?, marca = ?, referencia = ?, preco = ?, url = ?, notas = ?
+            WHERE id = ?
+            `,
+            [
+                String(nome_material).trim(),
+                marca || '',
+                referencia || '',
+                Number(preco || 0),
+                url || '',
+                notas || '',
+                req.params.id
+            ]
+        );
+
+        res.json({
+            sucesso: true,
+            mensagem: 'Material actualizado com sucesso.'
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.delete('/api/materiais-base/:id', async (req, res) => {
+    try {
+        await dbRun(`DELETE FROM materiais_base WHERE id = ?`, [req.params.id]);
+
+        res.json({
+            sucesso: true,
+            mensagem: 'Material eliminado com sucesso.'
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+// =====================================================
+// FILAMENTOS
+// =====================================================
+
+app.post('/api/filamentos', async (req, res) => {
+    try {
+        const {
+            nome_material,
+            tipo_filamento,
+            marca,
+            cor,
+            preco_kg,
+            url,
+            qtd_minima_stock,
+            notas
+        } = req.body;
+
+        if (!String(nome_material || '').trim()) {
+            return res.status(400).json({
+                erro: 'O nome do filamento é obrigatório.'
+            });
+        }
+
+        const result = await dbRun(
+            `
+            INSERT INTO filamentos
+            (nome_material, tipo_filamento, marca, cor, preco_kg, url, qtd_minima_stock, notas)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `,
+            [
+                String(nome_material).trim(),
+                tipo_filamento || '',
+                marca || '',
+                cor || '',
+                Number(preco_kg || 0),
+                url || '',
+                Number(qtd_minima_stock || 0),
+                notas || ''
+            ]
+        );
+
+        res.json({
+            sucesso: true,
+            id: result.lastID,
+            mensagem: 'Filamento guardado com sucesso.'
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.get('/api/filamentos', async (req, res) => {
+    try {
+        res.json(await dbAll(`SELECT * FROM filamentos ORDER BY criado_em DESC`));
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.get('/api/filamentos/:id', async (req, res) => {
+    try {
+        const row = await dbGet(`SELECT * FROM filamentos WHERE id = ?`, [req.params.id]);
+
+        if (!row) {
+            return res.status(404).json({
+                erro: 'Filamento não encontrado.'
+            });
+        }
+
+        res.json(row);
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.put('/api/filamentos/:id', async (req, res) => {
+    try {
+        const {
+            nome_material,
+            tipo_filamento,
+            marca,
+            cor,
+            preco_kg,
+            url,
+            qtd_minima_stock,
+            notas
+        } = req.body;
+
+        if (!String(nome_material || '').trim()) {
+            return res.status(400).json({
+                erro: 'O nome do filamento é obrigatório.'
+            });
+        }
+
+        await dbRun(
+            `
+            UPDATE filamentos
+            SET nome_material = ?, tipo_filamento = ?, marca = ?, cor = ?,
+                preco_kg = ?, url = ?, qtd_minima_stock = ?, notas = ?
+            WHERE id = ?
+            `,
+            [
+                String(nome_material).trim(),
+                tipo_filamento || '',
+                marca || '',
+                cor || '',
+                Number(preco_kg || 0),
+                url || '',
+                Number(qtd_minima_stock || 0),
+                notas || '',
+                req.params.id
+            ]
+        );
+
+        res.json({
+            sucesso: true,
+            mensagem: 'Filamento actualizado com sucesso.'
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.delete('/api/filamentos/:id', async (req, res) => {
+    try {
+        await dbRun(`DELETE FROM filamentos WHERE id = ?`, [req.params.id]);
+
+        res.json({
+            sucesso: true,
+            mensagem: 'Filamento eliminado com sucesso.'
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+// =====================================================
+// ENCOMENDAS
+// =====================================================
+
+app.post('/api/encomendas', async (req, res) => {
+    try {
+        const dados = normalizarDadosEncomenda(req.body);
+
+        if (!dados.cliente) {
+            return res.status(400).json({
+                erro: 'O cliente é obrigatório.'
+            });
+        }
+
+        const result = await dbRun(
+            `
+            INSERT INTO encomendas
+            (
+                cliente,
+                contacto,
+                descricao,
+                estado,
+                material,
+                ficheiros_ids,
+                cores,
+                peso_gramas,
+                custo_base_peso,
+                tem_valor_agregado,
+                descricao_valor_agregado,
+                valor_agregado,
+                tem_mao_obra,
+                valor_mao_obra,
+                preco_estimado,
+                data_entrada,
+                notas
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `,
+            [
+                dados.cliente,
+                dados.contacto,
+                dados.descricao,
+                dados.estado,
+                dados.material,
+                JSON.stringify(dados.ficheiros_ids),
+                JSON.stringify(dados.cores),
+                dados.peso_gramas,
+                dados.custo_base_peso,
+                dados.tem_valor_agregado ? 1 : 0,
+                dados.descricao_valor_agregado,
+                dados.valor_agregado,
+                dados.tem_mao_obra ? 1 : 0,
+                dados.valor_mao_obra,
+                dados.preco_estimado,
+                dados.data_entrada,
+                dados.notas
+            ]
+        );
+
+        res.json({
+            sucesso: true,
+            id: result.lastID,
+            mensagem: 'Encomenda guardada com sucesso.',
+            preco_estimado: dados.preco_estimado
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.get('/api/encomendas', async (req, res) => {
+    try {
+        const rows = await dbAll(`
+            SELECT *
+            FROM encomendas
+            ORDER BY
+                CASE
+                    WHEN estado IN ('Concluída', 'Cancelado', 'Cancelada', 'Entregue') THEN 1
+                    ELSE 0
+                END ASC,
+                julianday('now') - julianday(COALESCE(NULLIF(data_entrada, ''), criado_em)) DESC,
+                criado_em ASC
+        `);
+
+        res.json(rows.map(normalizarEncomendaParaSaida));
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.get('/api/encomendas/:id', async (req, res) => {
+    try {
+        const row = await dbGet(`SELECT * FROM encomendas WHERE id = ?`, [req.params.id]);
+
+        if (!row) {
+            return res.status(404).json({
+                erro: 'Encomenda não encontrada.'
+            });
+        }
+
+        const encomenda = normalizarEncomendaParaSaida(row);
+        const pecasAssociadas = await obterPecasDaEncomenda(encomenda.ficheiros_ids);
+
+        res.json({
+            ...encomenda,
+            pecas_associadas: pecasAssociadas
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.put('/api/encomendas/:id', async (req, res) => {
+    try {
+        const existente = await dbGet(`SELECT * FROM encomendas WHERE id = ?`, [req.params.id]);
+
+        if (!existente) {
+            return res.status(404).json({
+                erro: 'Encomenda não encontrada.'
+            });
+        }
+
+        const dados = normalizarDadosEncomenda({
+            ...normalizarEncomendaParaSaida(existente),
+            ...req.body
+        });
+
+        if (!dados.cliente) {
+            return res.status(400).json({
+                erro: 'O cliente é obrigatório.'
+            });
+        }
+
+        await dbRun(
+            `
+            UPDATE encomendas
+            SET
+                cliente = ?,
+                contacto = ?,
+                descricao = ?,
+                estado = ?,
+                material = ?,
+                ficheiros_ids = ?,
+                cores = ?,
+                peso_gramas = ?,
+                custo_base_peso = ?,
+                tem_valor_agregado = ?,
+                descricao_valor_agregado = ?,
+                valor_agregado = ?,
+                tem_mao_obra = ?,
+                valor_mao_obra = ?,
+                preco_estimado = ?,
+                data_entrada = ?,
+                notas = ?
+            WHERE id = ?
+            `,
+            [
+                dados.cliente,
+                dados.contacto,
+                dados.descricao,
+                dados.estado,
+                dados.material,
+                JSON.stringify(dados.ficheiros_ids),
+                JSON.stringify(dados.cores),
+                dados.peso_gramas,
+                dados.custo_base_peso,
+                dados.tem_valor_agregado ? 1 : 0,
+                dados.descricao_valor_agregado,
+                dados.valor_agregado,
+                dados.tem_mao_obra ? 1 : 0,
+                dados.valor_mao_obra,
+                dados.preco_estimado,
+                dados.data_entrada,
+                dados.notas,
+                req.params.id
+            ]
+        );
+
+        res.json({
+            sucesso: true,
+            mensagem: 'Encomenda actualizada com sucesso.',
+            preco_estimado: dados.preco_estimado
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.delete('/api/encomendas/:id', async (req, res) => {
+    try {
+        await dbRun(`DELETE FROM encomendas WHERE id = ?`, [req.params.id]);
+
+        res.json({
+            sucesso: true,
+            mensagem: 'Encomenda eliminada com sucesso.'
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+// =====================================================
+// IMPRESSORAS - CRUD
+// =====================================================
+
+app.post('/api/impressoras', async (req, res) => {
+    try {
+        const dados = normalizarDadosImpressora(req.body);
+
+        if (!dados.nome) {
+            return res.status(400).json({
+                erro: 'O nome da impressora é obrigatório.'
+            });
+        }
+
+        const result = await dbRun(
+            `
+            INSERT INTO impressoras
+            (
+                nome,
+                fabricante,
+                modelo,
+                tipo,
+                estado,
+                ip,
+                access_code,
+                serial_number,
+                porta_mqtt,
+                porta_camera,
+                porta_ftp,
+                camera_tipo,
+                camera_path,
+                url_camera,
+                url_interface,
+                volume_impressao,
+                notas,
+                atualizado_em
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+            `,
+            [
+                dados.nome,
+                dados.fabricante,
+                dados.modelo,
+                dados.tipo,
+                dados.estado,
+                dados.ip,
+                dados.access_code,
+                dados.serial_number,
+                dados.porta_mqtt,
+                dados.porta_camera,
+                dados.porta_ftp,
+                dados.camera_tipo,
+                dados.camera_path,
+                dados.url_camera,
+                dados.url_interface,
+                dados.volume_impressao,
+                dados.notas
+            ]
+        );
+
+        await registarEventoImpressora(
+            result.lastID,
+            'criacao',
+            'Impressora criada no sistema.',
+            esconderSegredosImpressora(dados)
+        );
+
+        res.json({
+            sucesso: true,
+            id: result.lastID,
+            mensagem: 'Impressora guardada com sucesso.'
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.get('/api/impressoras', async (req, res) => {
+    try {
+        const rows = await dbAll(`
+            SELECT *
+            FROM impressoras
+            ORDER BY criado_em DESC
+        `);
+
+        res.json(rows.map(normalizarImpressoraParaSaida));
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.get('/api/impressoras/:id', async (req, res) => {
+    try {
+        const impressora = await obterImpressoraOu404(req.params.id, res);
+        if (!impressora) return;
+
+        const ficheirosLocais = await dbAll(`
+            SELECT *
+            FROM impressora_ficheiros
+            WHERE impressora_id = ?
+            ORDER BY criado_em DESC
+        `, [req.params.id]);
+
+        const eventos = await dbAll(`
+            SELECT *
+            FROM impressora_eventos
+            WHERE impressora_id = ?
+            ORDER BY criado_em DESC
+            LIMIT 30
+        `, [req.params.id]);
+
+        res.json({
+            ...normalizarImpressoraParaSaida(impressora),
+            ficheiros: ficheirosLocais,
+            eventos
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.put('/api/impressoras/:id', async (req, res) => {
+    try {
+        const existente = await obterImpressoraOu404(req.params.id, res);
+        if (!existente) return;
+
+        const body = { ...req.body };
+
+        if (!String(body.access_code || '').trim()) {
+            body.access_code = existente.access_code || '';
+        }
+
+        const dados = normalizarDadosImpressora({
+            ...existente,
+            ...body
+        });
+
+        if (!dados.nome) {
+            return res.status(400).json({
+                erro: 'O nome da impressora é obrigatório.'
+            });
+        }
+
+        await dbRun(
+            `
+            UPDATE impressoras
+            SET
+                nome = ?,
+                fabricante = ?,
+                modelo = ?,
+                tipo = ?,
+                estado = ?,
+                ip = ?,
+                access_code = ?,
+                serial_number = ?,
+                porta_mqtt = ?,
+                porta_camera = ?,
+                porta_ftp = ?,
+                camera_tipo = ?,
+                camera_path = ?,
+                url_camera = ?,
+                url_interface = ?,
+                volume_impressao = ?,
+                notas = ?,
+                atualizado_em = CURRENT_TIMESTAMP
+            WHERE id = ?
+            `,
+            [
+                dados.nome,
+                dados.fabricante,
+                dados.modelo,
+                dados.tipo,
+                dados.estado,
+                dados.ip,
+                dados.access_code,
+                dados.serial_number,
+                dados.porta_mqtt,
+                dados.porta_camera,
+                dados.porta_ftp,
+                dados.camera_tipo,
+                dados.camera_path,
+                dados.url_camera,
+                dados.url_interface,
+                dados.volume_impressao,
+                dados.notas,
+                req.params.id
+            ]
+        );
+
+        if (typeof fecharSessoesMQTT === 'function') {
+            fecharSessoesMQTT(String(req.params.id));
+        }
+
+        await registarEventoImpressora(
+            req.params.id,
+            'edicao',
+            'Dados da impressora actualizados.',
+            esconderSegredosImpressora(dados)
+        );
+
+        res.json({
+            sucesso: true,
+            mensagem: 'Impressora actualizada com sucesso.'
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.delete('/api/impressoras/:id', async (req, res) => {
+    try {
+        const impressora = await obterImpressoraOu404(req.params.id, res);
+        if (!impressora) return;
+
+        if (typeof fecharSessoesMQTT === 'function') {
+            fecharSessoesMQTT(String(req.params.id));
+        }
+
+        const ficheiros = await dbAll(
+            `SELECT * FROM impressora_ficheiros WHERE impressora_id = ?`,
+            [req.params.id]
+        );
+
+        ficheiros.forEach(ficheiro => {
+            const caminhoAbsoluto = path.join(ROOT_DIR, ficheiro.caminho.replace(/^\//, ''));
+            apagarFicheiroSeExistir(caminhoAbsoluto);
+        });
+
+        const pasta = path.join(PRINT_FILES_DIR, String(req.params.id));
+        apagarPastaSeVazia(pasta);
+
+        await dbRun(`DELETE FROM impressora_ficheiros WHERE impressora_id = ?`, [req.params.id]);
+        await dbRun(`DELETE FROM impressora_eventos WHERE impressora_id = ?`, [req.params.id]);
+        await dbRun(`DELETE FROM impressoras WHERE id = ?`, [req.params.id]);
+
+        res.json({
+            sucesso: true,
+            mensagem: 'Impressora eliminada com sucesso.'
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+// =====================================================
+// IMPRESSORAS - STATUS / COMANDOS / CÂMARA / FTP
+// =====================================================
+
+const handlerStatusImpressora = criarHandlerStatusImpressora({
+    obterImpressoraOu404,
+    obterSessaoMQTT,
+    esperarMQTT,
+    pedirEstadoCompletoMQTT,
+    dbGet,
+    safeJson
+});
+
+const handlerComandoImpressora = criarHandlerComandoImpressora({
+    obterImpressoraOu404,
+    registarEventoImpressora
+});
+
+const handlerListarFicheirosImpressora = criarHandlerListarFicheirosImpressora({
+    obterImpressoraOu404,
+    registarEventoImpressora
+});
+
+const handlerListarTimelapsesImpressora = criarHandlerListarTimelapsesImpressora({
+    obterImpressoraOu404,
+    registarEventoImpressora
+});
+
+const handlerDownloadFicheiroFTP = criarHandlerDownloadFicheiroFTP({
+    obterImpressoraOu404,
+    registarEventoImpressora
+});
+
+const handlerCameraMJPEG = criarHandlerCameraMJPEG({
+    obterImpressoraOu404,
+    FFMPEG_PATH,
+    portaCameraPorModelo,
+    gerarUrlCameraComCredenciais
+});
+
+app.get('/api/impressoras/:id/status', handlerStatusImpressora);
+
+app.post('/api/impressoras/:id/command', handlerComandoImpressora);
+
+app.get('/api/impressoras/:id/camera.mjpeg', handlerCameraMJPEG);
+
+app.get('/api/impressoras/:id/printer-files', handlerListarFicheirosImpressora);
+
+app.get('/api/impressoras/:id/timelapses', handlerListarTimelapsesImpressora);
+
+app.get('/api/impressoras/:id/ftp/download', handlerDownloadFicheiroFTP);
+
+app.post('/api/impressoras/:id/print-existing', async (req, res, next) => {
+    req.body = req.body || {};
+    req.body.comando = 'print_existing';
+    req.body.remote_path = req.body.remote_path || req.body.path;
+
+    return handlerComandoImpressora(req, res, next);
+});
+
+// =====================================================
+// FICHEIROS LOCAIS DAS IMPRESSORAS
+// =====================================================
+
+app.get('/api/impressoras/:id/files', async (req, res) => {
+    try {
+        await obterImpressoraOu404(req.params.id, res);
+
+        const ficheiros = await dbAll(`
+            SELECT *
+            FROM impressora_ficheiros
+            WHERE impressora_id = ?
+            ORDER BY criado_em DESC
+        `, [req.params.id]);
+
+        res.json(ficheiros);
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.post(
+    '/api/impressoras/:id/files',
+    upload.single('ficheiro_impressao'),
+    async (req, res) => {
+        try {
+            const impressora = await obterImpressoraOu404(req.params.id, res);
+            if (!impressora) return;
+
+            const ficheiro = req.file;
+
+            if (!ficheiro) {
+                return res.status(400).json({
+                    erro: 'Tens de escolher um ficheiro de impressão.'
+                });
+            }
+
+            const ext = path.extname(ficheiro.originalname).toLowerCase();
+
+            const result = await dbRun(
+                `
+                INSERT INTO impressora_ficheiros
+                (impressora_id, nome_original, nome_guardado, caminho, tamanho, tipo, origem)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                `,
+                [
+                    req.params.id,
+                    ficheiro.originalname,
+                    ficheiro.filename,
+                    `/uploads/print_files/${req.params.id}/${ficheiro.filename}`,
+                    ficheiro.size,
+                    ext,
+                    'local'
+                ]
+            );
+
+            await registarEventoImpressora(
+                req.params.id,
+                'upload_ficheiro_local',
+                'Ficheiro guardado localmente.',
+                {
+                    ficheiro: ficheiro.originalname
+                }
+            );
+
+            res.json({
+                sucesso: true,
+                id: result.lastID,
+                mensagem: 'Ficheiro guardado localmente com sucesso.'
+            });
+
+        } catch (err) {
+            return erroServidor(res, err);
+        }
+    }
+);
+
+app.delete('/api/impressoras/:id/files/:fileId', async (req, res) => {
+    try {
+        await obterImpressoraOu404(req.params.id, res);
+
+        const ficheiro = await dbGet(
+            `
+            SELECT *
+            FROM impressora_ficheiros
+            WHERE id = ? AND impressora_id = ?
+            `,
+            [req.params.fileId, req.params.id]
+        );
+
+        if (!ficheiro) {
+            return res.status(404).json({
+                erro: 'Ficheiro não encontrado.'
+            });
+        }
+
+        const caminhoAbsoluto = path.join(ROOT_DIR, ficheiro.caminho.replace(/^\//, ''));
+        apagarFicheiroSeExistir(caminhoAbsoluto);
+
+        await dbRun(
+            `DELETE FROM impressora_ficheiros WHERE id = ? AND impressora_id = ?`,
+            [req.params.fileId, req.params.id]
+        );
+
+        res.json({
+            sucesso: true,
+            mensagem: 'Ficheiro eliminado com sucesso.'
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+// =====================================================
+// SETTINGS
+// =====================================================
+
+app.get('/api/settings', async (req, res) => {
+    try {
+        const rows = await dbAll(`SELECT * FROM settings ORDER BY chave ASC`);
+        const settings = {};
+
+        rows.forEach(row => {
+            settings[row.chave] = safeJson(row.valor, row.valor);
+        });
+
+        res.json(settings);
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+app.post('/api/settings', async (req, res) => {
+    try {
+        const settings = req.body || {};
+        const entradas = Object.entries(settings);
+
+        if (!entradas.length) {
+            return res.status(400).json({
+                erro: 'Não foram recebidas definições para guardar.'
+            });
+        }
+
+        for (const [chave, valor] of entradas) {
+            await dbRun(
+                `
+                INSERT INTO settings (chave, valor, atualizado_em)
+                VALUES (?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(chave)
+                DO UPDATE SET
+                    valor = excluded.valor,
+                    atualizado_em = CURRENT_TIMESTAMP
+                `,
+                [
+                    chave,
+                    typeof valor === 'string' ? valor : JSON.stringify(valor)
+                ]
+            );
+        }
+
+        res.json({
+            sucesso: true,
+            mensagem: 'Definições guardadas com sucesso.'
+        });
+
+    } catch (err) {
+        return erroServidor(res, err);
+    }
+});
+
+// =====================================================
+// HELPERS ENCOMENDAS
+// =====================================================
+
+function normalizarDadosEncomenda(body = {}) {
+    const pesoGramas = Number(body.peso_gramas || body.pesoGramas || 0);
+
+    const valorAgregado = Number(body.valor_agregado || body.valorAgregado || 0);
+
+    const temValorAgregado =
+        body.tem_valor_agregado === true ||
+        body.tem_valor_agregado === 'true' ||
+        body.tem_valor_agregado === '1' ||
+        body.tem_valor_agregado === 1 ||
+        valorAgregado > 0;
+
+    const temMaoObra =
+        body.tem_mao_obra === true ||
+        body.tem_mao_obra === 'true' ||
+        body.tem_mao_obra === '1' ||
+        body.tem_mao_obra === 1;
+
+    const valorMaoObra = temMaoObra
+        ? Number(body.valor_mao_obra || body.valorMaoObra || 2)
+        : 0;
+
+    const custoBasePeso = calcularCustoBasePorPeso(pesoGramas);
+
+    const precoEstimado = calcularPrecoFinalEncomenda({
+        peso_gramas: pesoGramas,
+        valor_agregado: temValorAgregado ? valorAgregado : 0,
+        valor_mao_obra: valorMaoObra
+    });
+
+    return {
+        cliente: String(body.cliente || '').trim(),
+        contacto: String(body.contacto || '').trim(),
+        descricao: String(body.descricao || '').trim(),
+        estado: String(body.estado || 'Pendente').trim(),
+        material: String(body.material || '').trim(),
+        ficheiros_ids: normalizarArray(body.ficheiros_ids || body.ficheirosIds || []),
+        cores: normalizarArray(body.cores || []),
+        peso_gramas: pesoGramas,
+        custo_base_peso: custoBasePeso,
+        tem_valor_agregado: temValorAgregado,
+        descricao_valor_agregado: String(body.descricao_valor_agregado || body.descricaoValorAgregado || '').trim(),
+        valor_agregado: temValorAgregado ? valorAgregado : 0,
+        tem_mao_obra: temMaoObra,
+        valor_mao_obra: valorMaoObra,
+        preco_estimado: precoEstimado,
+        data_entrada: String(body.data_entrada || body.dataEntrada || dataHojeISO()).trim(),
+        notas: String(body.notas || '').trim()
+    };
+}
+
+function normalizarEncomendaParaSaida(row) {
+    if (!row) return null;
+
+    const ficheirosIds = normalizarArray(row.ficheiros_ids || []);
+    const cores = normalizarArray(row.cores || []);
+
+    const pesoGramas = Number(row.peso_gramas || 0);
+    const valorAgregado = Number(row.valor_agregado || 0);
+    const valorMaoObra = Number(row.valor_mao_obra || 0);
+
+    const custoBasePeso = row.custo_base_peso !== undefined && row.custo_base_peso !== null
+        ? Number(row.custo_base_peso || 0)
+        : calcularCustoBasePorPeso(pesoGramas);
+
+    const precoEstimado = row.preco_estimado !== undefined && row.preco_estimado !== null
+        ? Number(row.preco_estimado || 0)
+        : calcularPrecoFinalEncomenda({
+            peso_gramas: pesoGramas,
+            valor_agregado: valorAgregado,
+            valor_mao_obra: valorMaoObra
+        });
+
+    return {
+        id: row.id,
+        cliente: row.cliente || '',
+        contacto: row.contacto || '',
+        descricao: row.descricao || '',
+        estado: row.estado || 'Pendente',
+        material: row.material || '',
+        ficheiros_ids: ficheirosIds,
+        cores,
+        peso_gramas: pesoGramas,
+        custo_base_peso: custoBasePeso,
+        tem_valor_agregado: Boolean(Number(row.tem_valor_agregado || 0)),
+        descricao_valor_agregado: row.descricao_valor_agregado || '',
+        valor_agregado: valorAgregado,
+        tem_mao_obra: Boolean(Number(row.tem_mao_obra || 0)),
+        valor_mao_obra: valorMaoObra,
+        preco_estimado: precoEstimado,
+        data_entrada: row.data_entrada || '',
+        notas: row.notas || '',
+        criado_em: row.criado_em
+    };
+}
+
+function calcularCustoBasePorPeso(pesoGramas) {
+    const peso = Number(pesoGramas || 0);
+
+    if (peso <= 0) {
+        return 5;
+    }
+
+    const custo = (peso / 100) * 4;
+
+    return Math.max(5, arredondarMoeda(custo));
+}
+
+function calcularPrecoFinalEncomenda(dados = {}) {
+    const custoBase = calcularCustoBasePorPeso(dados.peso_gramas);
+    const valorAgregado = Number(dados.valor_agregado || 0);
+    const valorMaoObra = Number(dados.valor_mao_obra || 0);
+
+    return arredondarMoeda(custoBase + valorAgregado + valorMaoObra);
+}
+
+async function obterPecasDaEncomenda(ids = []) {
+    const listaIds = normalizarArray(ids);
+
+    if (!listaIds.length) {
+        return [];
+    }
+
+    const placeholders = listaIds.map(() => '?').join(',');
+
+    const pecas = await dbAll(
+        `
+        SELECT p.*,
+               COUNT(f.id) AS total_fotos
+        FROM pecas_3d p
+        LEFT JOIN pecas_fotos f ON f.peca_id = p.id
+        WHERE p.id IN (${placeholders})
+        GROUP BY p.id
+        ORDER BY p.nome_peca ASC
+        `,
+        listaIds
+    );
+
+    const pecasComFotos = [];
+
+    for (const peca of pecas) {
+        const fotos = await dbAll(
+            `
+            SELECT *
+            FROM pecas_fotos
+            WHERE peca_id = ?
+            ORDER BY criado_em DESC
+            `,
+            [peca.id]
+        );
+
+        pecasComFotos.push({
+            ...peca,
+            fotos
+        });
+    }
+
+    return pecasComFotos;
+}
+
+function normalizarArray(valor) {
+    if (Array.isArray(valor)) {
+        return valor
+            .map(item => String(item).trim())
+            .filter(Boolean);
+    }
+
+    if (typeof valor === 'string') {
+        const texto = valor.trim();
+
+        if (!texto) return [];
+
+        try {
+            const parsed = JSON.parse(texto);
+
+            if (Array.isArray(parsed)) {
+                return parsed
+                    .map(item => String(item).trim())
+                    .filter(Boolean);
+            }
+        } catch {
+            return texto
+                .split(',')
+                .map(item => item.trim())
+                .filter(Boolean);
+        }
+    }
+
+    return [];
+}
+
+function dataHojeISO() {
+    const hoje = new Date();
+
+    const ano = hoje.getFullYear();
+    const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoje.getDate()).padStart(2, '0');
+
+    return `${ano}-${mes}-${dia}`;
+}
+
+function arredondarMoeda(valor) {
+    return Math.round(Number(valor || 0) * 100) / 100;
+}
+
+// =====================================================
+// HELPERS IMPRESSORAS
+// =====================================================
+
+function normalizarDadosImpressora(body = {}) {
+    const modelo = String(body.modelo || '').trim();
+
+    const portaCamera = Number(
+        body.porta_camera ||
+        body.portaCamera ||
+        portaCameraPorModelo(modelo)
+    );
+
+    const portaMqtt = Number(body.porta_mqtt || body.portaMqtt || 8883);
+    const portaFtp = Number(body.porta_ftp || body.portaFtp || 990);
+
+    const dados = {
+        nome: String(body.nome || '').trim(),
+        fabricante: String(body.fabricante || 'Bambu Lab').trim(),
+        modelo,
+        tipo: String(body.tipo || 'FDM').trim(),
+        estado: String(body.estado || 'Offline').trim(),
+        ip: String(body.ip || '').trim(),
+        access_code: String(body.access_code || body.accessCode || '').trim(),
+        serial_number: String(body.serial_number || body.serialNumber || '').trim(),
+        porta_mqtt: portaMqtt || 8883,
+        porta_camera: portaCamera || 322,
+        porta_ftp: portaFtp || 990,
+        camera_tipo: String(body.camera_tipo || body.cameraTipo || 'RTSPS').trim(),
+        camera_path: String(body.camera_path || body.cameraPath || '').trim(),
+        url_camera: String(body.url_camera || body.urlCamera || '').trim(),
+        url_interface: String(body.url_interface || body.urlInterface || '').trim(),
+        volume_impressao: String(body.volume_impressao || body.volumeImpressao || '').trim(),
+        notas: String(body.notas || '').trim()
+    };
+
+    if (!dados.url_interface && dados.ip) {
+        dados.url_interface = gerarUrlInterface(dados);
+    }
+
+    if (!dados.url_camera && dados.ip) {
+        dados.url_camera = gerarUrlCamera(dados);
+    }
+
+    return dados;
+}
+
+function normalizarImpressoraParaSaida(row) {
+    if (!row) return null;
+
+    return {
+        id: row.id,
+        nome: row.nome,
+        fabricante: row.fabricante,
+        modelo: row.modelo,
+        tipo: row.tipo,
+        estado: row.estado,
+        ip: row.ip,
+        access_code: '',
+        serial_number: row.serial_number ? '********' : '',
+        porta_mqtt: Number(row.porta_mqtt || 8883),
+        porta_camera: Number(row.porta_camera || portaCameraPorModelo(row.modelo)),
+        porta_ftp: Number(row.porta_ftp || 990),
+        camera_tipo: row.camera_tipo || 'RTSPS',
+        camera_path: row.camera_path || '',
+        url_camera: '',
+        url_interface: row.url_interface || gerarUrlInterface(row),
+        volume_impressao: row.volume_impressao || '',
+        notas: row.notas || '',
+        criado_em: row.criado_em,
+        atualizado_em: row.atualizado_em,
+        access_code_configurado: Boolean(row.access_code),
+        serial_number_configurado: Boolean(row.serial_number),
+        camera_url_sugerida: row.id ? `/api/impressoras/${row.id}/camera.mjpeg` : '',
+        camera_mjpeg_url: row.id ? `/api/impressoras/${row.id}/camera.mjpeg` : '',
+        interface_url_sugerida: gerarUrlInterface(row),
+        ultimo_estado: safeJson(row.ultimo_estado_json, null)
+    };
+}
+
+function esconderSegredosImpressora(dados) {
+    return {
+        ...dados,
+        access_code: dados.access_code ? '********' : '',
+        serial_number: dados.serial_number ? '********' : ''
+    };
+}
+
+function portaCameraPorModelo(modelo = '') {
+    const m = String(modelo || '').toLowerCase();
+
+    if (
+        m.includes('x1') ||
+        m.includes('x1c') ||
+        m.includes('x1 carbon') ||
+        m.includes('h2')
+    ) {
+        return 322;
+    }
+
+    if (m.includes('p1') || m.includes('a1')) {
+        return 6000;
+    }
+
+    return 322;
+}
+
+function gerarUrlInterface(impressora) {
+    if (!impressora?.ip) return '';
+
+    return `http://${impressora.ip}`;
+}
+
+function gerarUrlCamera(impressora) {
+    if (!impressora?.ip) return '';
+
+    const ip = impressora.ip;
+    const porta = Number(impressora.porta_camera || portaCameraPorModelo(impressora.modelo));
+    const tipo = String(impressora.camera_tipo || 'RTSPS').toUpperCase();
+    const pathCamera = String(impressora.camera_path || '').trim();
+
+    if (impressora.url_camera) {
+        return impressora.url_camera;
+    }
+
+    if (tipo === 'MJPEG' || tipo === 'HTTP') {
+        return `http://${ip}:${porta}${pathCamera || '/video'}`;
+    }
+
+    return `rtsps://${ip}:${porta}/streaming/live/1`;
+}
+
+function gerarUrlCameraComCredenciais(impressora) {
+    const ip = impressora.ip;
+    const porta = Number(impressora.porta_camera || portaCameraPorModelo(impressora.modelo));
+    const accessCode = encodeURIComponent(impressora.access_code || '');
+
+    return `rtsps://bblp:${accessCode}@${ip}:${porta}/streaming/live/1`;
+}
+
+async function obterImpressoraOu404(id, res) {
+    const impressora = await dbGet(`SELECT * FROM impressoras WHERE id = ?`, [id]);
+
+    if (!impressora) {
+        res.status(404).json({
+            erro: 'Impressora não encontrada.'
+        });
+
+        return null;
+    }
+
+    return impressora;
+}
+
+async function registarEventoImpressora(impressoraId, tipo, mensagem, dados = {}) {
+    try {
+        await dbRun(
+            `
+            INSERT INTO impressora_eventos
+            (impressora_id, tipo, mensagem, dados_json)
+            VALUES (?, ?, ?, ?)
+            `,
+            [
+                impressoraId,
+                tipo,
+                mensagem,
+                JSON.stringify(dados || {})
+            ]
+        );
+
+    } catch (err) {
+        console.warn('Não foi possível registar evento da impressora:', err.message);
+    }
+}
+
+// =====================================================
+// HELPERS GERAIS
+// =====================================================
+
+function safeJson(valor, fallback) {
+    try {
+        if (Array.isArray(valor)) return valor;
+
+        return JSON.parse(valor || '');
+
+    } catch {
+        return fallback;
+    }
+}
+
+function apagarFicheiroSeExistir(caminho) {
+    try {
+        if (fs.existsSync(caminho)) {
+            fs.unlinkSync(caminho);
+        }
+
+    } catch (err) {
+        console.warn('Não foi possível apagar ficheiro:', caminho, err.message);
+    }
+}
+
+function apagarPastaSeVazia(caminho) {
+    try {
+        if (fs.existsSync(caminho)) {
+            const conteudo = fs.readdirSync(caminho);
+
+            if (!conteudo.length) {
+                fs.rmdirSync(caminho);
+            }
+        }
+
+    } catch (err) {
+        console.warn('Não foi possível apagar pasta:', caminho, err.message);
+    }
+}
+
+function erroServidor(res, err) {
+    console.error(err);
+
+    return res.status(500).json({
+        erro: err.message || 'Erro interno do servidor.'
+    });
+}
+
+// =====================================================
+// ERRO GLOBAL
+// =====================================================
+
+app.use((err, req, res, next) => {
+    console.error(err);
+
+    res.status(400).json({
+        erro: err.message || 'Erro no servidor.'
+    });
+});
+
+// =====================================================
+// 404
+// =====================================================
+
+app.use((req, res) => {
+    res.status(404).json({
+        erro: 'Rota não encontrada.'
+    });
+});
+
+// =====================================================
+// FECHO LIMPO
+// =====================================================
+
+process.on('SIGINT', () => {
+    if (typeof fecharSessoesMQTT === 'function') {
+        fecharSessoesMQTT();
+    }
+
+    process.exit(0);
+});
+
+// =====================================================
+// ARRANQUE
+// =====================================================
+
+app.listen(PORT, () => {
+    console.log('======================================');
+    console.log('  3D Manager iniciado com sucesso');
+    console.log(`  Abrir: http://localhost:${PORT}`);
+    console.log('======================================');
+});

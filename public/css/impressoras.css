@@ -1,0 +1,2038 @@
+/* =====================================================
+   3D MANAGER - IMPRESSORAS.CSS
+   Página /impressoras
+   Carregar sempre depois do app.css
+===================================================== */
+
+/* =====================================================
+   LAYOUT GERAL DA PÁGINA
+===================================================== */
+
+.printers-layout {
+    height: 100%;
+    min-height: 0;
+
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 18px;
+}
+
+.printers-layout > * {
+    min-width: 0;
+    min-height: 0;
+}
+
+.printers-list-panel {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.printers-card-list {
+    min-height: 0;
+    overflow: auto;
+
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 12px;
+
+    padding-right: 4px;
+}
+
+/* =====================================================
+   CARDS DA LISTA DE IMPRESSORAS
+===================================================== */
+
+.printer-card {
+    position: relative;
+    overflow: hidden;
+
+    border: 1px solid rgba(255,255,255,0.08);
+
+    background:
+        linear-gradient(145deg, rgba(20, 27, 37, 0.84), rgba(10, 14, 20, 0.92)),
+        radial-gradient(circle at 90% 0%, rgba(110, 182, 255, 0.08), transparent 30%);
+
+    border-radius: 18px;
+    padding: 14px;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        background 0.18s ease;
+}
+
+.printer-card::before {
+    content: "";
+
+    position: absolute;
+    right: -26px;
+    bottom: -26px;
+
+    width: 90px;
+    height: 90px;
+
+    border-radius: 50%;
+    border: 1px solid rgba(110, 182, 255, 0.10);
+    background: rgba(110, 182, 255, 0.025);
+}
+
+.printer-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(110, 182, 255, 0.22);
+
+    background:
+        linear-gradient(145deg, rgba(24, 32, 44, 0.90), rgba(12, 17, 25, 0.96)),
+        radial-gradient(circle at 90% 0%, rgba(110, 182, 255, 0.12), transparent 30%);
+}
+
+.printer-card.active {
+    border-color: rgba(110, 182, 255, 0.42);
+
+    box-shadow:
+        inset 4px 0 0 var(--accent),
+        0 16px 35px rgba(110, 182, 255, 0.12);
+}
+
+.printer-card-top {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.printer-card-icon {
+    width: 46px;
+    height: 46px;
+
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+
+    border-radius: 15px;
+
+    background:
+        linear-gradient(145deg, rgba(110, 182, 255, 0.95), rgba(154, 125, 255, 0.82));
+
+    box-shadow:
+        0 12px 26px rgba(110, 182, 255, 0.18),
+        inset 0 1px 0 rgba(255,255,255,0.25);
+
+    font-size: 22px;
+}
+
+.printer-card h3 {
+    margin: 0;
+
+    color: var(--text);
+    font-size: 15px;
+    letter-spacing: -0.2px;
+}
+
+.printer-card p {
+    margin: 4px 0 0;
+
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.printer-card-meta {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+
+    margin-top: 13px;
+}
+
+.printer-card-details {
+    position: relative;
+    z-index: 1;
+
+    display: grid;
+    gap: 4px;
+
+    margin-top: 12px;
+
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+/* =====================================================
+   PAINEL PRINCIPAL
+===================================================== */
+
+.printer-detail-panel {
+    position: relative;
+
+    min-height: 0;
+    overflow: hidden;
+}
+
+.printer-empty-state {
+    height: 100%;
+    min-height: 420px;
+
+    display: grid;
+    place-items: center;
+    align-content: center;
+
+    padding: 30px;
+
+    text-align: center;
+}
+
+.printer-empty-icon {
+    width: 92px;
+    height: 92px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 16px;
+
+    border-radius: 28px;
+
+    font-size: 46px;
+
+    background:
+        linear-gradient(145deg, rgba(110, 182, 255, 0.16), rgba(154, 125, 255, 0.10));
+
+    border: 1px solid rgba(110, 182, 255, 0.20);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+.printer-empty-state h3 {
+    margin: 0 0 8px;
+
+    font-size: 22px;
+}
+
+.printer-empty-state p {
+    max-width: 520px;
+
+    margin: 0 0 18px;
+
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+/* =====================================================
+   CONTEÚDO DA IMPRESSORA
+===================================================== */
+
+#printerDetailContent.printer-detail-content {
+    height: 100%;
+    min-height: 0;
+
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+
+    gap: 18px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding-right: 6px;
+
+    position: relative;
+}
+
+#printerDetailContent > * {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+#printerDetailContent .printer-detail-head {
+    order: 1;
+}
+
+#printerDetailContent .printer-monitor-grid {
+    order: 2;
+}
+
+#printerDetailContent .printer-files-card {
+    order: 3;
+}
+
+#printerDetailContent .printer-timelapse-card {
+    order: 4;
+}
+
+/* =====================================================
+   CABEÇALHO PREMIUM DA IMPRESSORA
+===================================================== */
+
+#printerDetailContent .printer-detail-head {
+    width: 100% !important;
+    min-height: 96px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 18px !important;
+
+    padding: 16px 18px !important;
+
+    border-radius: 22px !important;
+    border: 1px solid rgba(255,255,255,0.09) !important;
+
+    background:
+        radial-gradient(circle at 0% 0%, rgba(110, 182, 255, 0.16), transparent 34%),
+        radial-gradient(circle at 100% 0%, rgba(154, 125, 255, 0.10), transparent 32%),
+        linear-gradient(145deg, rgba(20, 28, 39, 0.97), rgba(8, 13, 20, 0.99)) !important;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.055),
+        inset 0 -1px 0 rgba(0,0,0,0.35),
+        0 18px 40px rgba(0,0,0,0.28) !important;
+
+    z-index: 20 !important;
+    overflow: hidden !important;
+}
+
+#printerDetailContent .printer-detail-head::before {
+    content: "";
+
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    top: 0;
+
+    height: 1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(110, 182, 255, 0.45),
+            rgba(154, 125, 255, 0.28),
+            transparent
+        );
+
+    opacity: 0.85;
+}
+
+#printerDetailContent .printer-detail-head::after {
+    content: "";
+
+    position: absolute;
+    right: -70px;
+    bottom: -90px;
+
+    width: 220px;
+    height: 220px;
+
+    border-radius: 50%;
+
+
+    background:
+        radial-gradient(circle, rgba(110, 182, 255, 0.05), transparent 62%);
+
+    pointer-events: none;
+}
+
+.printer-head-main {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+
+    position: relative;
+    z-index: 2;
+}
+
+.printer-head-topline {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.printer-head-kicker {
+    display: inline-flex;
+    align-items: center;
+
+    color: rgba(190, 205, 226, 0.88);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.printer-head-dot {
+    width: 7px;
+    height: 7px;
+
+    display: inline-block;
+
+    border-radius: 999px;
+
+    background: #63ffd0;
+
+    box-shadow:
+        0 0 0 4px rgba(99, 255, 208, 0.08),
+        0 0 14px rgba(99, 255, 208, 0.65);
+}
+
+#printerDetailContent .printer-detail-head h3 {
+    margin: 0 !important;
+
+    max-width: 560px;
+
+    color: var(--text) !important;
+    font-size: clamp(22px, 2vw, 32px) !important;
+    font-weight: 900 !important;
+    line-height: 1.05 !important;
+    letter-spacing: -0.9px !important;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#printerDetailContent .printer-detail-head p {
+    margin: 0 !important;
+
+    color: rgba(154, 170, 193, 0.92) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+}
+
+.printer-head-toolbar {
+    margin-left: auto;
+
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+
+    position: relative;
+    z-index: 2;
+}
+
+.printer-status-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+
+    min-width: 118px;
+}
+
+.printer-status-label {
+    color: rgba(154, 170, 193, 0.86);
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.printer-status-pill {
+    min-height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 0 15px;
+
+    border-radius: 999px;
+    border: 1px solid rgba(247, 198, 107, 0.28);
+
+    background:
+        linear-gradient(145deg, rgba(247, 198, 107, 0.15), rgba(247, 198, 107, 0.045)),
+        rgba(255,255,255,0.025);
+
+    color: #ffe7ad;
+    font-size: 13px;
+    font-weight: 900;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.06),
+        0 10px 22px rgba(247, 198, 107, 0.08);
+}
+
+.printer-status-led {
+    width: 8px;
+    height: 8px;
+
+    display: inline-block;
+    flex: 0 0 auto;
+
+    border-radius: 999px;
+
+    background: #f7c66b;
+
+    box-shadow:
+        0 0 0 4px rgba(247, 198, 107, 0.10),
+        0 0 14px rgba(247, 198, 107, 0.72);
+}
+
+.printer-status-pill.is-printing {
+    border-color: rgba(247, 198, 107, 0.32);
+    background:
+        linear-gradient(145deg, rgba(247, 198, 107, 0.17), rgba(247, 198, 107, 0.055));
+    color: #ffe7ad;
+}
+
+.printer-status-pill.is-printing .printer-status-led {
+    background: #f7c66b;
+}
+
+.printer-status-pill.is-online {
+    border-color: rgba(99, 255, 208, 0.32);
+    background:
+        linear-gradient(145deg, rgba(99, 255, 208, 0.15), rgba(99, 255, 208, 0.045));
+    color: #bfffee;
+}
+
+.printer-status-pill.is-online .printer-status-led {
+    background: #63ffd0;
+}
+
+.printer-status-pill.is-error {
+    border-color: rgba(239, 68, 68, 0.34);
+    background:
+        linear-gradient(145deg, rgba(239, 68, 68, 0.17), rgba(239, 68, 68, 0.055));
+    color: #ffd4d4;
+}
+
+.printer-status-pill.is-error .printer-status-led {
+    background: #ef4444;
+}
+
+.printer-status-pill.is-offline {
+    border-color: rgba(148, 163, 184, 0.25);
+    background:
+        linear-gradient(145deg, rgba(148, 163, 184, 0.13), rgba(148, 163, 184, 0.04));
+    color: #d7dee9;
+}
+
+.printer-status-pill.is-offline .printer-status-led {
+    background: #94a3b8;
+}
+
+.printer-action-group {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+
+    padding: 6px;
+
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.08);
+
+    background:
+        linear-gradient(145deg, rgba(255,255,255,0.055), rgba(255,255,255,0.018));
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.04),
+        0 12px 26px rgba(0,0,0,0.20);
+}
+
+.printer-head-btn {
+    min-height: 42px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 0 14px;
+
+    border-radius: 13px;
+    border: 1px solid transparent;
+
+    color: var(--text);
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.18s ease,
+        border-color 0.18s ease,
+        background 0.18s ease,
+        box-shadow 0.18s ease,
+        color 0.18s ease;
+}
+
+.printer-head-btn svg {
+    width: 15px;
+    height: 15px;
+
+    display: block;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    opacity: 0.96;
+}
+
+.printer-head-btn:hover {
+    transform: translateY(-1px);
+}
+
+.printer-head-btn:active {
+    transform: translateY(0);
+}
+
+.printer-head-btn--fullscreen {
+    border-color: rgba(110, 182, 255, 0.18);
+
+    background:
+        linear-gradient(145deg, rgba(110, 182, 255, 0.13), rgba(110, 182, 255, 0.035));
+
+    color: #dcecff;
+}
+
+.printer-head-btn--fullscreen:hover {
+    border-color: rgba(110, 182, 255, 0.36);
+
+    background:
+        linear-gradient(145deg, rgba(110, 182, 255, 0.22), rgba(110, 182, 255, 0.065));
+
+    box-shadow:
+        0 10px 22px rgba(110, 182, 255, 0.13),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+.printer-head-btn--edit {
+    border-color: rgba(154, 125, 255, 0.18);
+
+    background:
+        linear-gradient(145deg, rgba(154, 125, 255, 0.13), rgba(154, 125, 255, 0.035));
+
+    color: #e7ddff;
+}
+
+.printer-head-btn--edit:hover {
+    border-color: rgba(154, 125, 255, 0.38);
+
+    background:
+        linear-gradient(145deg, rgba(154, 125, 255, 0.23), rgba(154, 125, 255, 0.065));
+
+    box-shadow:
+        0 10px 22px rgba(154, 125, 255, 0.13),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+.printer-head-btn--danger {
+    border-color: rgba(239, 68, 68, 0.22);
+
+    background:
+        linear-gradient(145deg, rgba(239, 68, 68, 0.14), rgba(239, 68, 68, 0.04));
+
+    color: #ffd7d7;
+}
+
+.printer-head-btn--danger:hover {
+    border-color: rgba(239, 68, 68, 0.42);
+
+    background:
+        linear-gradient(145deg, rgba(239, 68, 68, 0.24), rgba(239, 68, 68, 0.07));
+
+    box-shadow:
+        0 10px 22px rgba(239, 68, 68, 0.14),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+/* =====================================================
+   MONITOR
+===================================================== */
+
+#printerDetailContent .printer-monitor-grid {
+    width: 100%;
+    min-width: 0;
+
+    height: clamp(440px, calc(100vh - 330px), 590px) !important;
+    min-height: 440px !important;
+    max-height: 590px !important;
+
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 360px !important;
+    grid-template-areas: "camera live" !important;
+
+    gap: 14px;
+
+    align-items: stretch;
+
+    position: relative;
+    z-index: 2;
+
+    overflow: hidden !important;
+}
+
+#printerDetailContent .printer-monitor-grid > * {
+    min-width: 0;
+    min-height: 0;
+}
+
+/* =====================================================
+   CÂMARA
+===================================================== */
+
+#printerDetailContent .printer-main-grid {
+    grid-area: camera !important;
+
+    width: 100%;
+    min-width: 0;
+    height: 100% !important;
+    min-height: 0;
+
+    display: block;
+
+    position: relative;
+    z-index: 2;
+
+    overflow: hidden !important;
+}
+
+#printerDetailContent .printer-camera-card {
+    width: 100%;
+    min-width: 0;
+    height: 100% !important;
+    min-height: 0 !important;
+
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    gap: 12px;
+
+    position: relative;
+    z-index: 2;
+
+    overflow: hidden !important;
+
+    padding: 14px;
+
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+
+    background:
+        linear-gradient(145deg, rgba(18, 24, 33, 0.96), rgba(8, 12, 18, 0.98));
+}
+
+.printer-camera-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#printerDetailContent .camera-frame {
+    width: 100%;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    display: block;
+    position: relative;
+
+    overflow: hidden !important;
+
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: #000;
+
+    z-index: 1;
+}
+
+.camera-iframe,
+.camera-live-img {
+    display: block;
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    background: #000;
+    border: 0;
+
+    z-index: 1;
+}
+
+.camera-placeholder {
+    height: 100%;
+
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 10px;
+
+    padding: 30px;
+
+    text-align: center;
+
+    color: var(--text-muted);
+}
+
+.camera-placeholder strong {
+    color: var(--text);
+    font-size: 18px;
+}
+
+.camera-placeholder span {
+    display: block;
+    max-width: 650px;
+
+    line-height: 1.55;
+    font-size: 13px;
+}
+
+.camera-overlay-info {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    z-index: 2;
+
+    display: grid;
+    gap: 3px;
+
+    padding: 10px 12px;
+
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.10);
+
+    background: rgba(0,0,0,0.52);
+    backdrop-filter: blur(10px);
+
+    color: var(--text);
+
+    pointer-events: none;
+}
+
+.camera-overlay-info span {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.camera-overlay-info strong {
+    font-size: 13px;
+}
+
+/* =====================================================
+   ESTADO / RESUMO EM DIRECTO
+===================================================== */
+
+#printerDetailContent .printer-live-grid {
+    grid-area: live !important;
+
+    width: 100%;
+    min-width: 0;
+
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    grid-auto-rows: min-content;
+    align-content: start;
+    gap: 10px;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    padding-right: 6px;
+
+    scrollbar-gutter: stable;
+
+    position: relative;
+    z-index: 3;
+}
+
+#printerDetailContent .printer-live-grid .info-item {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+
+    padding: 11px;
+
+    position: relative;
+    z-index: 3;
+
+    overflow: hidden;
+
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+
+    background:
+        linear-gradient(145deg, rgba(20, 27, 37, 0.86), rgba(9, 13, 18, 0.96));
+}
+
+#printerDetailContent .printer-live-grid .info-item span {
+    font-size: 11px;
+}
+
+#printerDetailContent .printer-live-grid .info-item strong,
+#printerDetailContent .printer-live-grid .info-item #liveEstado,
+#printerDetailContent .printer-live-grid .info-item #liveProgresso,
+#printerDetailContent .printer-live-grid .info-item #liveBico,
+#printerDetailContent .printer-live-grid .info-item #liveMesa,
+#printerDetailContent .printer-live-grid .info-item #liveFicheiro,
+#printerDetailContent .printer-live-grid .info-item #liveUltimaLeitura {
+    font-size: 13px;
+    line-height: 1.25;
+
+    white-space: normal;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#printerDetailContent .printer-live-grid .progress-info-item {
+    min-height: 118px !important;
+}
+
+#printerDetailContent .printer-live-grid .info-item.wide {
+    min-height: auto !important;
+}
+
+/* =====================================================
+   MINI MÉTRICAS DO STATUS
+===================================================== */
+
+.metric-row,
+.live-mini-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+
+    margin-top: 10px;
+}
+
+.metric-mini,
+.live-mini {
+    min-width: 0;
+
+    padding: 9px 10px;
+
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.08);
+
+    background: rgba(255,255,255,0.035);
+}
+
+.metric-mini span,
+.live-mini span {
+    display: block;
+
+    color: var(--text-muted);
+    font-size: 10px !important;
+    font-weight: 700;
+}
+
+.metric-mini strong,
+.live-mini strong {
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--text);
+    font-size: 12px !important;
+    line-height: 1.15 !important;
+}
+
+.status-list {
+    display: grid;
+    gap: 8px;
+
+    margin-top: 10px;
+}
+
+.status-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.status-line strong {
+    color: var(--text);
+    font-size: 12px !important;
+    text-align: right;
+}
+
+.live-main-readout {
+    display: block;
+
+    margin-top: 4px;
+
+    color: var(--text);
+    font-size: 14px !important;
+    font-weight: 900;
+}
+
+.live-submetric {
+    display: block;
+
+    margin-top: 6px;
+
+    color: var(--text-muted);
+    font-size: 11px !important;
+    font-weight: 800;
+}
+
+.layer-info-item strong,
+.height-info-item strong {
+    font-size: 14px !important;
+}
+
+/* =====================================================
+   AMS
+===================================================== */
+
+.ams-slots {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px;
+
+    margin-top: 10px;
+}
+
+.ams-slot {
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 7px;
+
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.08);
+
+    background: rgba(255,255,255,0.03);
+
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.ams-slot.active {
+    border-color: rgba(99,255,208,0.35);
+    background: rgba(99,255,208,0.08);
+
+    color: var(--text);
+}
+
+.color-dot {
+    width: 13px;
+    height: 13px;
+
+    flex: 0 0 auto;
+
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.35);
+
+    background: rgba(255,255,255,0.18);
+}
+
+/* =====================================================
+   ALERTAS
+===================================================== */
+
+.alerts-box {
+    display: grid;
+    gap: 7px;
+
+    margin-top: 10px;
+}
+
+.alert-line {
+    padding: 8px 9px;
+
+    border-radius: 11px;
+    border: 1px solid rgba(255,255,255,0.08);
+
+    background: rgba(255,255,255,0.03);
+
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.35;
+}
+
+.alert-line.error {
+    border-color: rgba(239,68,68,0.35);
+    background: rgba(239,68,68,0.08);
+
+    color: #fecaca;
+}
+
+.alert-line.warning {
+    border-color: rgba(245,158,11,0.35);
+    background: rgba(245,158,11,0.08);
+
+    color: #fde68a;
+}
+
+/* =====================================================
+   BARRA DE PROGRESSO
+===================================================== */
+
+.live-progress-shell {
+    position: relative;
+
+    width: 100%;
+    margin-top: 8px;
+}
+
+.live-progress-track {
+    position: relative;
+
+    width: 100%;
+    height: 9px;
+
+    overflow: hidden;
+
+    border-radius: 999px;
+    border: 1px solid rgba(110, 182, 255, 0.22);
+
+    background:
+        linear-gradient(180deg, rgba(5, 8, 12, 0.95), rgba(10, 15, 22, 0.95));
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.05),
+        inset 0 -1px 0 rgba(0,0,0,0.45),
+        0 10px 26px rgba(0,0,0,0.28);
+}
+
+.live-progress-bar {
+    width: 0%;
+    height: 100%;
+
+    position: relative;
+    overflow: hidden;
+
+    border-radius: inherit;
+
+    background:
+        linear-gradient(90deg, #63ffd0 0%, #6eb6ff 45%, #9a7dff 100%);
+
+    box-shadow:
+        0 0 18px rgba(110, 182, 255, 0.55),
+        inset 0 1px 0 rgba(255,255,255,0.35);
+
+    transition: width 0.55s ease;
+}
+
+.live-progress-bar::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            120deg,
+            transparent 0%,
+            rgba(255,255,255,0.35) 45%,
+            transparent 70%
+        );
+
+    transform: translateX(-100%);
+    animation: progressLightSweep 2.2s ease-in-out infinite;
+}
+
+.live-progress-bar.complete {
+    background:
+        linear-gradient(90deg, #64d59b 0%, #63ffd0 100%);
+}
+
+.live-progress-glow {
+    position: absolute;
+    inset: 4px 10px auto 10px;
+
+    height: 18px;
+
+    border-radius: 999px;
+
+    background: rgba(110, 182, 255, 0.22);
+    filter: blur(14px);
+    opacity: 0.55;
+
+    pointer-events: none;
+}
+
+.live-progress-time,
+.live-progress-end-label {
+    display: block;
+
+    margin-top: 4px;
+
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.live-progress-end {
+    display: block;
+
+    margin-top: 2px;
+
+    font-size: 13px !important;
+}
+
+@keyframes progressLightSweep {
+    0% {
+        transform: translateX(-120%);
+    }
+
+    55% {
+        transform: translateX(120%);
+    }
+
+    100% {
+        transform: translateX(120%);
+    }
+}
+
+/* =====================================================
+   FICHEIROS E TIMELAPSES
+===================================================== */
+
+#printerDetailContent .printer-files-card,
+#printerDetailContent .printer-timelapse-card {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: auto;
+
+    inset: auto !important;
+    transform: none !important;
+
+    z-index: 1;
+
+    overflow: visible;
+    isolation: isolate;
+
+    padding: 14px;
+
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+
+    background:
+        linear-gradient(145deg, rgba(18, 24, 33, 0.98), rgba(8, 12, 18, 0.99));
+}
+
+#printerDetailContent .printer-files-card {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 280px);
+    gap: 14px;
+}
+
+#printerDetailContent .printer-timelapse-card {
+    display: grid;
+    grid-template-rows: auto minmax(0, 280px);
+    gap: 14px;
+}
+
+#printerDetailContent .printer-upload-form {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 12px;
+
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+
+    background: rgba(255,255,255,0.025);
+}
+
+#printerDetailContent .printer-remote-actions {
+    width: 100%;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    padding: 12px;
+
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+
+    background: rgba(255,255,255,0.03);
+}
+
+#printerDetailContent .printer-remote-actions .msg-form {
+    flex: 1 1 260px;
+    min-width: 220px;
+}
+
+#printerDetailContent .printer-files-card .table-wrap,
+#printerDetailContent .printer-timelapse-card .table-wrap {
+    width: 100%;
+    max-width: 100%;
+
+    height: 280px;
+    max-height: 280px;
+    min-height: 0;
+
+    overflow: auto;
+
+    position: relative;
+    z-index: 1;
+
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+
+    background: rgba(6, 10, 14, 0.72);
+}
+
+#printerDetailContent .printer-files-table {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    overflow: auto;
+}
+
+#printerDetailContent .printer-files-card table,
+#printerDetailContent .printer-timelapse-card table {
+    width: 100%;
+    min-width: 900px;
+
+    border-collapse: collapse;
+}
+
+#printerDetailContent .printer-files-card th,
+#printerDetailContent .printer-timelapse-card th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+
+    background:
+        linear-gradient(180deg, rgba(15, 21, 29, 0.98), rgba(11, 15, 21, 0.98));
+}
+
+#printerDetailContent .printer-files-card *,
+#printerDetailContent .printer-timelapse-card * {
+    box-sizing: border-box;
+}
+
+/* =====================================================
+   BOTÕES DAS TABELAS
+===================================================== */
+
+#printerDetailContent .printer-files-card th:last-child,
+#printerDetailContent .printer-files-card td:last-child,
+#printerDetailContent .printer-timelapse-card th:last-child,
+#printerDetailContent .printer-timelapse-card td:last-child {
+    width: 210px;
+    min-width: 210px;
+    max-width: 210px;
+
+    white-space: nowrap;
+}
+
+#printerDetailContent .printer-files-card td:last-child,
+#printerDetailContent .printer-timelapse-card td:last-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#printerDetailContent .printer-files-card td:last-child .btn-mini,
+#printerDetailContent .printer-timelapse-card td:last-child .btn-mini {
+    width: auto !important;
+    min-width: 86px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    margin: 0 !important;
+    padding: 8px 11px;
+
+    white-space: nowrap;
+}
+
+/* =====================================================
+   REMOVER CONTROLO / HISTÓRICO ANTIGO
+===================================================== */
+
+#printerDetailContent .printer-control-card,
+#printerDetailContent .printer-events-card:not(.printer-timelapse-card),
+#listaEventosImpressora {
+    display: none !important;
+}
+
+/* =====================================================
+   MODAL IMPRESSORA
+===================================================== */
+
+.printer-modal-box {
+    width: min(1100px, 100%);
+    height: min(850px, 96vh);
+}
+
+.printer-modal-body {
+    display: block;
+    overflow: auto;
+}
+
+.printer-form {
+    display: grid;
+    gap: 16px;
+}
+
+.printer-form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    padding-top: 4px;
+}
+
+.printer-form-actions .msg-form {
+    flex: 1 1 260px;
+}
+
+/* =====================================================
+   FULLSCREEN IMPRESSORA
+===================================================== */
+
+#painelImpressora.printer-fullscreen,
+#painelImpressora:fullscreen {
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+
+    border-radius: 0 !important;
+    padding: 14px !important;
+    overflow: hidden !important;
+
+    background:
+        radial-gradient(circle at 15% 10%, rgba(110, 182, 255, 0.08), transparent 30%),
+        linear-gradient(145deg, rgba(8, 12, 18, 0.98), rgba(3, 5, 9, 0.98)) !important;
+}
+
+#painelImpressora.printer-fullscreen .printer-files-card,
+#painelImpressora:fullscreen .printer-files-card,
+#painelImpressora.printer-fullscreen .printer-timelapse-card,
+#painelImpressora:fullscreen .printer-timelapse-card,
+#painelImpressora.printer-fullscreen .printer-events-card,
+#painelImpressora:fullscreen .printer-events-card,
+#painelImpressora.printer-fullscreen .fullscreen-hide,
+#painelImpressora:fullscreen .fullscreen-hide {
+    display: none !important;
+    visibility: hidden !important;
+
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+
+    overflow: hidden !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+}
+
+#painelImpressora.printer-fullscreen #printerDetailContent.printer-detail-content,
+#painelImpressora:fullscreen #printerDetailContent.printer-detail-content {
+    height: calc(100vh - 28px) !important;
+    max-height: calc(100vh - 28px) !important;
+
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    grid-template-areas:
+        "head"
+        "monitor" !important;
+
+    gap: 14px !important;
+    padding: 0 !important;
+
+    overflow: hidden !important;
+}
+
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-detail-head,
+#painelImpressora:fullscreen #printerDetailContent .printer-detail-head {
+    grid-area: head !important;
+
+    min-height: 74px !important;
+    max-height: 104px !important;
+
+    margin: 0 !important;
+}
+
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-monitor-grid,
+#painelImpressora:fullscreen #printerDetailContent .printer-monitor-grid {
+    grid-area: monitor !important;
+
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 360px !important;
+    grid-template-areas: "camera live" !important;
+    gap: 14px !important;
+
+    overflow: hidden !important;
+}
+
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-main-grid,
+#painelImpressora:fullscreen #printerDetailContent .printer-main-grid {
+    grid-area: camera !important;
+
+    height: 100% !important;
+    min-height: 0 !important;
+
+    display: block !important;
+
+    overflow: hidden !important;
+}
+
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-camera-card,
+#painelImpressora:fullscreen #printerDetailContent .printer-camera-card {
+    height: 100% !important;
+    min-height: 0 !important;
+
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    gap: 10px !important;
+
+    overflow: hidden !important;
+}
+
+#painelImpressora.printer-fullscreen #printerDetailContent .camera-frame,
+#painelImpressora:fullscreen #printerDetailContent .camera-frame {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    overflow: hidden !important;
+}
+
+#painelImpressora.printer-fullscreen #printerDetailContent .camera-live-img,
+#painelImpressora:fullscreen #printerDetailContent .camera-live-img,
+#painelImpressora.printer-fullscreen #printerDetailContent .camera-iframe,
+#painelImpressora:fullscreen #printerDetailContent .camera-iframe {
+    width: 100% !important;
+    height: 100% !important;
+
+    object-fit: cover !important;
+}
+
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-live-grid,
+#painelImpressora:fullscreen #printerDetailContent .printer-live-grid {
+    grid-area: live !important;
+
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    align-content: start !important;
+    gap: 10px !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-live-grid .info-item,
+#painelImpressora:fullscreen #printerDetailContent .printer-live-grid .info-item {
+    min-height: 0 !important;
+    padding: 11px !important;
+}
+
+/* =====================================================
+   RESPONSIVO
+===================================================== */
+
+@media (max-width: 1450px) {
+    .printers-layout {
+        grid-template-columns: 300px minmax(0, 1fr);
+    }
+
+    #printerDetailContent .printer-monitor-grid {
+        grid-template-columns: minmax(0, 1fr) 340px !important;
+    }
+}
+
+@media (max-width: 1280px) {
+    .printers-layout {
+        grid-template-columns: 290px minmax(0, 1fr);
+    }
+
+    #printerDetailContent .printer-monitor-grid {
+        grid-template-columns: minmax(0, 1fr) 320px !important;
+    }
+}
+
+@media (max-width: 1200px) {
+    .printers-layout {
+        height: auto;
+        grid-template-columns: 1fr;
+    }
+
+    .printers-card-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+    }
+
+    #printerDetailContent.printer-detail-content {
+        height: auto;
+        overflow: visible;
+    }
+
+    #printerDetailContent .printer-detail-head {
+        align-items: flex-start !important;
+        flex-direction: column !important;
+    }
+
+    .printer-head-toolbar {
+        width: 100%;
+        margin-left: 0;
+
+        justify-content: space-between;
+    }
+
+    .printer-status-block {
+        align-items: flex-start;
+    }
+
+    .printer-action-group {
+        margin-left: auto;
+    }
+
+    #printerDetailContent .printer-monitor-grid {
+        height: auto !important;
+        min-height: auto !important;
+        max-height: none !important;
+
+        grid-template-columns: 1fr !important;
+        grid-template-areas:
+            "camera"
+            "live" !important;
+
+        overflow: visible !important;
+    }
+
+    #printerDetailContent .printer-camera-card {
+        height: auto !important;
+        min-height: 430px !important;
+    }
+
+    #printerDetailContent .camera-frame {
+        height: 340px !important;
+        min-height: 340px !important;
+        max-height: 340px !important;
+    }
+
+    #printerDetailContent .printer-live-grid {
+        height: auto !important;
+        max-height: none !important;
+
+        overflow: visible !important;
+
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    #printerDetailContent .printer-files-card .table-wrap,
+    #printerDetailContent .printer-timelapse-card .table-wrap {
+        height: 260px;
+        max-height: 260px;
+    }
+}
+
+@media (max-width: 850px) {
+    .printers-card-list {
+        grid-template-columns: 1fr;
+    }
+
+    #printerDetailContent .printer-live-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .printer-head-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+    }
+
+    .printer-status-block {
+        width: 100%;
+    }
+
+    .printer-status-pill {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .printer-action-group {
+        width: 100%;
+        margin-left: 0;
+
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .printer-head-btn {
+        width: 100%;
+    }
+
+    .printer-head-btn--danger {
+        grid-column: 1 / -1;
+    }
+
+    .printer-upload-form {
+        grid-template-columns: 1fr;
+    }
+
+    #printerDetailContent .printer-camera-card {
+        min-height: 380px !important;
+    }
+
+    #printerDetailContent .camera-frame {
+        height: 300px !important;
+        min-height: 300px !important;
+        max-height: 300px !important;
+    }
+}
+
+@media (max-width: 700px) {
+    #printerDetailContent .printer-live-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .metric-row,
+    .live-mini-grid,
+    .ams-slots {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+@media (max-width: 560px) {
+    #printerDetailContent .printer-detail-head {
+        padding: 14px !important;
+    }
+
+    #printerDetailContent .printer-detail-head h3 {
+        white-space: normal;
+        font-size: 22px !important;
+    }
+
+    .printer-action-group {
+        grid-template-columns: 1fr;
+    }
+
+    .printer-head-btn--danger {
+        grid-column: auto;
+    }
+
+    .printer-modal-box {
+        height: 96vh;
+    }
+
+    .printer-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .printer-form-actions button {
+        width: 100%;
+    }
+
+    #printerDetailContent .printer-files-card .table-wrap,
+    #printerDetailContent .printer-timelapse-card .table-wrap {
+        height: 240px;
+        max-height: 240px;
+    }
+
+    #printerDetailContent .printer-files-card table,
+    #printerDetailContent .printer-timelapse-card table {
+        min-width: 900px;
+    }
+}
+/* =====================================================
+   FULLSCREEN - CENTRAR PAINEL NA ALTURA DO ECRÃ
+===================================================== */
+
+#painelImpressora.printer-fullscreen,
+#painelImpressora:fullscreen {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    padding: 24px !important;
+    box-sizing: border-box !important;
+}
+
+/* Caixa principal do fullscreen centrada */
+#painelImpressora.printer-fullscreen #printerDetailContent.printer-detail-content,
+#painelImpressora:fullscreen #printerDetailContent.printer-detail-content {
+    width: 100% !important;
+    max-width: 1900px !important;
+
+    height: calc(100vh - 48px) !important;
+    max-height: calc(100vh - 48px) !important;
+
+    margin: auto !important;
+
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    grid-template-areas:
+        "head"
+        "monitor" !important;
+
+    gap: 14px !important;
+
+    overflow: hidden !important;
+}
+
+/* A zona da câmara + estado fica bem centrada dentro da área disponível */
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-monitor-grid,
+#painelImpressora:fullscreen #printerDetailContent .printer-monitor-grid {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+
+    align-self: center !important;
+}
+/* =====================================================
+   FULLSCREEN - OCUPAR A ÁREA TOTAL DO ECRÃ
+===================================================== */
+
+#painelImpressora.printer-fullscreen,
+#painelImpressora:fullscreen {
+    width: 100vw !important;
+    height: 100vh !important;
+
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+
+    display: block !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    border-radius: 0 !important;
+    border: 0 !important;
+
+    overflow: hidden !important;
+
+    box-sizing: border-box !important;
+
+    background:
+        radial-gradient(circle at 15% 10%, rgba(110, 182, 255, 0.08), transparent 30%),
+        linear-gradient(145deg, rgba(8, 12, 18, 0.98), rgba(3, 5, 9, 0.98)) !important;
+}
+
+/* Conteúdo principal a ocupar tudo */
+#painelImpressora.printer-fullscreen #printerDetailContent.printer-detail-content,
+#painelImpressora:fullscreen #printerDetailContent.printer-detail-content {
+    width: 100vw !important;
+    height: 100vh !important;
+
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+
+    margin: 0 !important;
+    padding: 10px !important;
+
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    grid-template-areas:
+        "head"
+        "monitor" !important;
+
+    gap: 10px !important;
+
+    overflow: hidden !important;
+
+    box-sizing: border-box !important;
+}
+
+/* Cabeçalho mais compacto em fullscreen */
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-detail-head,
+#painelImpressora:fullscreen #printerDetailContent .printer-detail-head {
+    grid-area: head !important;
+
+    min-height: 62px !important;
+    max-height: 76px !important;
+
+    padding: 10px 14px !important;
+    margin: 0 !important;
+
+    border-radius: 16px !important;
+}
+
+/* Reduz texto do cabeçalho para ganhar espaço */
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-detail-head h3,
+#painelImpressora:fullscreen #printerDetailContent .printer-detail-head h3 {
+    font-size: 22px !important;
+}
+
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-head-kicker,
+#painelImpressora:fullscreen #printerDetailContent .printer-head-kicker,
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-status-label,
+#painelImpressora:fullscreen #printerDetailContent .printer-status-label {
+    font-size: 9px !important;
+}
+
+/* Botões mais compactos */
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-head-btn,
+#painelImpressora:fullscreen #printerDetailContent .printer-head-btn {
+    min-height: 34px !important;
+    padding: 0 10px !important;
+    font-size: 11px !important;
+}
+
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-status-pill,
+#painelImpressora:fullscreen #printerDetailContent .printer-status-pill {
+    min-height: 34px !important;
+    padding: 0 12px !important;
+    font-size: 11px !important;
+}
+
+/* Câmara + estado ocupam todo o espaço restante */
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-monitor-grid,
+#painelImpressora:fullscreen #printerDetailContent .printer-monitor-grid {
+    grid-area: monitor !important;
+
+    width: 100% !important;
+    height: 100% !important;
+
+    min-height: 0 !important;
+    max-height: none !important;
+
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 330px !important;
+    grid-template-areas: "camera live" !important;
+
+    gap: 10px !important;
+
+    overflow: hidden !important;
+}
+
+/* Área da câmara */
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-main-grid,
+#painelImpressora:fullscreen #printerDetailContent .printer-main-grid {
+    grid-area: camera !important;
+
+    width: 100% !important;
+    height: 100% !important;
+
+    min-height: 0 !important;
+
+    overflow: hidden !important;
+}
+
+/* Card da câmara ocupa tudo */
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-camera-card,
+#painelImpressora:fullscreen #printerDetailContent .printer-camera-card {
+    width: 100% !important;
+    height: 100% !important;
+
+    min-height: 0 !important;
+
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+
+    gap: 8px !important;
+    padding: 10px !important;
+
+    border-radius: 16px !important;
+
+    overflow: hidden !important;
+}
+
+/* Moldura da câmara ocupa todo o restante */
+#painelImpressora.printer-fullscreen #printerDetailContent .camera-frame,
+#painelImpressora:fullscreen #printerDetailContent .camera-frame {
+    width: 100% !important;
+    height: 100% !important;
+
+    min-height: 0 !important;
+    max-height: none !important;
+
+    border-radius: 14px !important;
+
+    overflow: hidden !important;
+}
+
+/* Imagem da câmara */
+#painelImpressora.printer-fullscreen #printerDetailContent .camera-live-img,
+#painelImpressora:fullscreen #printerDetailContent .camera-live-img,
+#painelImpressora.printer-fullscreen #printerDetailContent .camera-iframe,
+#painelImpressora:fullscreen #printerDetailContent .camera-iframe {
+    width: 100% !important;
+    height: 100% !important;
+
+    object-fit: cover !important;
+}
+
+/* Estado à direita ocupa a altura toda com scroll próprio */
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-live-grid,
+#painelImpressora:fullscreen #printerDetailContent .printer-live-grid {
+    grid-area: live !important;
+
+    width: 100% !important;
+    height: 100% !important;
+
+    min-height: 0 !important;
+    max-height: 100% !important;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    align-content: start !important;
+
+    gap: 8px !important;
+    padding-right: 5px !important;
+}
+
+/* Cards do estado mais compactos */
+#painelImpressora.printer-fullscreen #printerDetailContent .printer-live-grid .info-item,
+#painelImpressora:fullscreen #printerDetailContent .printer-live-grid .info-item {
+    padding: 9px !important;
+    border-radius: 13px !important;
+}
+
+/* Esconder ficheiros/timelapses no fullscreen */
+#painelImpressora.printer-fullscreen .printer-files-card,
+#painelImpressora:fullscreen .printer-files-card,
+#painelImpressora.printer-fullscreen .printer-timelapse-card,
+#painelImpressora:fullscreen .printer-timelapse-card,
+#painelImpressora.printer-fullscreen .fullscreen-hide,
+#painelImpressora:fullscreen .fullscreen-hide {
+    display: none !important;
+}

@@ -1,0 +1,1073 @@
+/* =====================================================
+   3D MANAGER - PECAS.CSS
+   Página: Ficheiros 3D / Peças
+   Deve ser carregado depois do app.css
+===================================================== */
+
+/* =====================================================
+   LAYOUT DA PÁGINA
+===================================================== */
+
+.page-layout.with-form,
+.pecas-layout,
+.pieces-layout,
+.files3d-layout {
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    gap: 18px;
+}
+
+.form-panel,
+.peca-form-panel,
+.pieces-form-panel {
+    min-height: 0;
+    overflow: auto;
+}
+
+.list-panel,
+.pecas-list-panel,
+.pieces-list-panel {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* =====================================================
+   FORMULÁRIO DA PEÇA
+===================================================== */
+
+#formPeca,
+#formPecas,
+.peca-form,
+.pecas-form,
+.piece-form {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+}
+
+#formPeca .form-grid,
+#formPecas .form-grid,
+.peca-form .form-grid,
+.pecas-form .form-grid,
+.piece-form .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#formPeca .full,
+#formPecas .full,
+.peca-form .full,
+.pecas-form .full,
+.piece-form .full {
+    grid-column: 1 / -1;
+}
+
+.peca-form-actions,
+.pecas-form-actions,
+.piece-form-actions,
+#formPeca .form-actions,
+#formPecas .form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.peca-form-actions .msg-form,
+.pecas-form-actions .msg-form,
+.piece-form-actions .msg-form,
+#formPeca .msg-form,
+#formPecas .msg-form {
+    flex: 1 1 220px;
+}
+
+/* =====================================================
+   ÁREA DE UPLOAD STL / OBJ / FOTOS
+===================================================== */
+
+.peca-upload-grid,
+.piece-upload-grid,
+.files3d-upload-grid {
+    display: grid;
+    gap: 12px;
+}
+
+.peca-upload-box,
+.piece-upload-box,
+.file3d-upload-box {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px dashed rgba(110, 182, 255, 0.28);
+    background:
+        linear-gradient(145deg, rgba(110, 182, 255, 0.055), rgba(154, 125, 255, 0.035)),
+        rgba(255,255,255,0.025);
+    transition: 0.18s ease;
+}
+
+.peca-upload-box:hover,
+.piece-upload-box:hover,
+.file3d-upload-box:hover {
+    border-color: rgba(110, 182, 255, 0.48);
+    background:
+        linear-gradient(145deg, rgba(110, 182, 255, 0.085), rgba(154, 125, 255, 0.055)),
+        rgba(255,255,255,0.035);
+}
+
+.peca-upload-box strong,
+.piece-upload-box strong,
+.file3d-upload-box strong {
+    color: var(--text);
+    font-size: 14px;
+}
+
+.peca-upload-box span,
+.piece-upload-box span,
+.file3d-upload-box span {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.peca-upload-box input[type="file"],
+.piece-upload-box input[type="file"],
+.file3d-upload-box input[type="file"] {
+    background: rgba(5, 8, 12, 0.76);
+}
+
+.upload-helper {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.file-selected-preview {
+    display: grid;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.025);
+}
+
+.file-selected-preview strong {
+    color: var(--accent-3);
+    font-size: 13px;
+}
+
+.file-selected-preview span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* =====================================================
+   RESUMO / KPI DE PEÇAS
+===================================================== */
+
+.pecas-summary,
+.pieces-summary,
+.files3d-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.peca-summary-card,
+.piece-summary-card,
+.files3d-summary-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 92px;
+    border-radius: 18px;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background:
+        linear-gradient(145deg, rgba(18, 24, 33, 0.86), rgba(10, 14, 20, 0.94)),
+        radial-gradient(circle at 90% 12%, rgba(110, 182, 255, 0.10), transparent 28%);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.05),
+        0 16px 38px rgba(0,0,0,0.28);
+}
+
+.peca-summary-card::before,
+.piece-summary-card::before,
+.files3d-summary-card::before {
+    content: "";
+    position: absolute;
+    right: -28px;
+    bottom: -28px;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    border: 1px solid rgba(110, 182, 255, 0.12);
+    background: rgba(110, 182, 255, 0.03);
+}
+
+.peca-summary-card span,
+.piece-summary-card span,
+.files3d-summary-card span {
+    position: relative;
+    z-index: 1;
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.peca-summary-card strong,
+.piece-summary-card strong,
+.files3d-summary-card strong {
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin-top: 8px;
+    color: var(--text);
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: -0.7px;
+}
+
+/* =====================================================
+   FILTROS / PESQUISA
+===================================================== */
+
+.pecas-toolbar,
+.pieces-toolbar,
+.files3d-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.pecas-toolbar-left,
+.pecas-toolbar-right,
+.pieces-toolbar-left,
+.pieces-toolbar-right,
+.files3d-toolbar-left,
+.files3d-toolbar-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.pecas-toolbar input,
+.pecas-toolbar select,
+.pieces-toolbar input,
+.pieces-toolbar select,
+.files3d-toolbar input,
+.files3d-toolbar select {
+    min-width: 220px;
+}
+
+/* =====================================================
+   LISTA DE PEÇAS EM CARDS
+===================================================== */
+
+.pecas-card-list,
+.pieces-card-list,
+.files3d-card-list,
+#listaPecasCards {
+    min-height: 0;
+    overflow: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    gap: 14px;
+    padding-right: 4px;
+}
+
+.peca-card,
+.piece-card,
+.file3d-card {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 12px;
+    min-height: 255px;
+    border-radius: 20px;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background:
+        linear-gradient(145deg, rgba(20, 27, 37, 0.84), rgba(10, 14, 20, 0.94)),
+        radial-gradient(circle at 88% 0%, rgba(110, 182, 255, 0.08), transparent 30%);
+    cursor: pointer;
+    transition: 0.18s ease;
+}
+
+.peca-card::before,
+.piece-card::before,
+.file3d-card::before {
+    content: "";
+    position: absolute;
+    right: -34px;
+    bottom: -34px;
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    border: 1px solid rgba(110, 182, 255, 0.10);
+    background: rgba(110, 182, 255, 0.025);
+}
+
+.peca-card:hover,
+.piece-card:hover,
+.file3d-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(110, 182, 255, 0.26);
+    background:
+        linear-gradient(145deg, rgba(24, 32, 44, 0.92), rgba(12, 17, 25, 0.97)),
+        radial-gradient(circle at 88% 0%, rgba(110, 182, 255, 0.14), transparent 30%);
+    box-shadow:
+        0 18px 42px rgba(0,0,0,0.34),
+        0 0 0 1px rgba(110, 182, 255, 0.04);
+}
+
+.peca-card.active,
+.piece-card.active,
+.file3d-card.active {
+    border-color: rgba(110, 182, 255, 0.42);
+    box-shadow:
+        inset 4px 0 0 var(--accent),
+        0 16px 35px rgba(110, 182, 255, 0.12);
+}
+
+.peca-card-preview,
+.piece-card-preview,
+.file3d-card-preview {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    aspect-ratio: 1.45 / 1;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background:
+        radial-gradient(circle at 50% 50%, rgba(110, 182, 255, 0.10), transparent 34%),
+        linear-gradient(145deg, rgba(5, 8, 12, 0.96), rgba(10, 14, 20, 0.96));
+    display: grid;
+    place-items: center;
+}
+
+.peca-card-preview img,
+.piece-card-preview img,
+.file3d-card-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.peca-card-preview-icon,
+.piece-card-preview-icon,
+.file3d-card-preview-icon {
+    width: 66px;
+    height: 66px;
+    display: grid;
+    place-items: center;
+    border-radius: 22px;
+    font-size: 34px;
+    background:
+        linear-gradient(145deg, rgba(110, 182, 255, 0.18), rgba(154, 125, 255, 0.12));
+    border: 1px solid rgba(110, 182, 255, 0.20);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+.peca-card-body,
+.piece-card-body,
+.file3d-card-body {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 8px;
+}
+
+.peca-card-body h3,
+.piece-card-body h3,
+.file3d-card-body h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 16px;
+    letter-spacing: -0.25px;
+    line-height: 1.25;
+}
+
+.peca-card-body p,
+.piece-card-body p,
+.file3d-card-body p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.peca-card-meta,
+.piece-card-meta,
+.file3d-card-meta {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.peca-price,
+.piece-price,
+.file3d-price {
+    color: var(--accent-3);
+    font-weight: 900;
+}
+
+.peca-card-actions,
+.piece-card-actions,
+.file3d-card-actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* =====================================================
+   LISTA / TABELA DE PEÇAS
+===================================================== */
+
+.pecas-table,
+.pieces-table,
+.files3d-table {
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+}
+
+.pecas-table table,
+.pieces-table table,
+.files3d-table table {
+    width: 100%;
+    min-width: 960px;
+}
+
+#listaPecas,
+#listaPecasTabela {
+    min-height: 0;
+}
+
+#listaPecas td,
+#listaPecasTabela td {
+    vertical-align: middle;
+}
+
+.peca-name-cell,
+.piece-name-cell {
+    display: grid;
+    gap: 4px;
+}
+
+.peca-name-cell strong,
+.piece-name-cell strong {
+    color: var(--text);
+    font-size: 14px;
+}
+
+.peca-name-cell span,
+.piece-name-cell span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.peca-file-type,
+.piece-file-type {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(110, 182, 255, 0.18);
+    background: rgba(110, 182, 255, 0.08);
+    color: #dff0ff;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* =====================================================
+   MODAL DA PEÇA / VISUALIZADOR 3D
+===================================================== */
+
+.peca-modal-box,
+.piece-modal-box,
+.files3d-modal-box {
+    width: min(1500px, 100%);
+    height: min(900px, 96vh);
+}
+
+.peca-modal-body,
+.piece-modal-body,
+.files3d-modal-body {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 18px;
+    padding: 18px;
+}
+
+.viewer-area,
+.peca-viewer-area,
+.piece-viewer-area {
+    min-height: 0;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 50%, rgba(110, 182, 255, 0.08), transparent 32%),
+        #05070b;
+}
+
+#viewer3d,
+#pecaViewer3d,
+#pieceViewer3d {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.viewer-help,
+.viewer-controls-hint {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    z-index: 4;
+    border: 1px solid rgba(255,255,255,0.10);
+    background: rgba(0,0,0,0.42);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    backdrop-filter: blur(10px);
+}
+
+.viewer-top-actions {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.viewer-top-actions button {
+    border: 1px solid rgba(255,255,255,0.10);
+    background: rgba(0,0,0,0.42);
+    color: var(--text);
+    padding: 9px 11px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 800;
+    backdrop-filter: blur(10px);
+}
+
+.viewer-top-actions button:hover {
+    background: rgba(110, 182, 255, 0.14);
+    border-color: rgba(110, 182, 255, 0.22);
+}
+
+.viewer-loading,
+.viewer-error,
+.viewer-empty {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 10px;
+    text-align: center;
+    padding: 30px;
+    color: var(--text-muted);
+    background:
+        radial-gradient(circle at 50% 50%, rgba(110, 182, 255, 0.08), transparent 30%),
+        rgba(5, 7, 11, 0.86);
+}
+
+.viewer-loading strong,
+.viewer-error strong,
+.viewer-empty strong {
+    color: var(--text);
+    font-size: 18px;
+}
+
+.viewer-error strong {
+    color: #ffd4d4;
+}
+
+/* =====================================================
+   DETALHES DA PEÇA NO MODAL
+===================================================== */
+
+.details-area,
+.peca-details-area,
+.piece-details-area {
+    min-height: 0;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 14px;
+    overflow: auto;
+}
+
+.detail-card,
+.peca-detail-card,
+.piece-detail-card {
+    border: 1px solid rgba(255,255,255,0.08);
+    background:
+        linear-gradient(145deg, rgba(20, 27, 37, 0.78), rgba(10, 14, 20, 0.92));
+    border-radius: 20px;
+    padding: 16px;
+}
+
+.detail-card h3,
+.peca-detail-card h3,
+.piece-detail-card h3 {
+    margin: 0 0 12px;
+    color: var(--text);
+}
+
+.detail-card h4,
+.peca-detail-card h4,
+.piece-detail-card h4 {
+    margin: 14px 0 6px;
+    color: var(--text);
+}
+
+.detail-card p,
+.peca-detail-card p,
+.piece-detail-card p {
+    color: var(--text-soft);
+    margin: 7px 0;
+    line-height: 1.5;
+}
+
+.peca-detail-title {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.peca-detail-title h3 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: -0.6px;
+}
+
+.peca-detail-price {
+    display: inline-flex;
+    width: fit-content;
+    padding: 7px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(99, 255, 208, 0.20);
+    background: rgba(99, 255, 208, 0.08);
+    color: #d7fff3;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.peca-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.peca-detail-item {
+    padding: 11px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(255,255,255,0.025);
+}
+
+.peca-detail-item span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.peca-detail-item strong {
+    display: block;
+    margin-top: 5px;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.notes,
+.peca-notes,
+.piece-notes {
+    white-space: pre-wrap;
+    color: var(--text-muted);
+    line-height: 1.55;
+}
+
+/* =====================================================
+   FOTOS DA PEÇA
+===================================================== */
+
+.photo-grid,
+.peca-photo-grid,
+.piece-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 11px;
+}
+
+.photo-grid img,
+.peca-photo-grid img,
+.piece-photo-grid img {
+    width: 100%;
+    aspect-ratio: 1.2 / 1;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+    cursor: pointer;
+    transition: 0.16s ease;
+}
+
+.photo-grid img:hover,
+.peca-photo-grid img:hover,
+.piece-photo-grid img:hover {
+    transform: scale(1.015);
+    border-color: rgba(110, 182, 255, 0.28);
+}
+
+.photo-empty,
+.peca-photo-empty {
+    min-height: 120px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 18px;
+    border-radius: 15px;
+    border: 1px dashed rgba(255,255,255,0.12);
+    color: var(--text-muted);
+    background: rgba(255,255,255,0.025);
+    font-size: 13px;
+}
+
+/* =====================================================
+   MODAL DE FOTO AMPLIADA
+===================================================== */
+
+.photo-lightbox,
+.peca-photo-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 400;
+    display: none;
+    place-items: center;
+    padding: 24px;
+    background: rgba(0,0,0,0.82);
+    backdrop-filter: blur(10px);
+}
+
+.photo-lightbox.active,
+.peca-photo-lightbox.active {
+    display: grid;
+}
+
+.photo-lightbox img,
+.peca-photo-lightbox img {
+    width: auto;
+    height: auto;
+    max-width: 96vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 30px 90px rgba(0,0,0,0.70);
+}
+
+/* =====================================================
+   ESTADO VAZIO
+===================================================== */
+
+.peca-empty-state,
+.pecas-empty-state,
+.piece-empty-state,
+.files3d-empty-state {
+    min-height: 280px;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: 12px;
+    text-align: center;
+    padding: 28px;
+    color: var(--text-muted);
+}
+
+.peca-empty-icon,
+.piece-empty-icon,
+.files3d-empty-icon {
+    width: 82px;
+    height: 82px;
+    display: grid;
+    place-items: center;
+    border-radius: 26px;
+    font-size: 40px;
+    background:
+        linear-gradient(145deg, rgba(110, 182, 255, 0.16), rgba(154, 125, 255, 0.10));
+    border: 1px solid rgba(110, 182, 255, 0.20);
+}
+
+.peca-empty-state h3,
+.pecas-empty-state h3,
+.piece-empty-state h3,
+.files3d-empty-state h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 21px;
+}
+
+.peca-empty-state p,
+.pecas-empty-state p,
+.piece-empty-state p,
+.files3d-empty-state p {
+    margin: 0;
+    max-width: 460px;
+    line-height: 1.5;
+}
+
+/* =====================================================
+   TAGS / BADGES
+===================================================== */
+
+.peca-tag,
+.piece-tag,
+.file3d-tag {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(110, 182, 255, 0.10);
+    color: #dff0ff;
+    border: 1px solid rgba(110, 182, 255, 0.18);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.peca-tag.green,
+.piece-tag.green {
+    background: rgba(100, 213, 155, 0.10);
+    border-color: rgba(100, 213, 155, 0.20);
+    color: #d0ffe3;
+}
+
+.peca-tag.orange,
+.piece-tag.orange {
+    background: rgba(255, 190, 92, 0.10);
+    border-color: rgba(255, 190, 92, 0.20);
+    color: #ffe6b9;
+}
+
+.peca-tag.red,
+.piece-tag.red {
+    background: rgba(255, 125, 125, 0.10);
+    border-color: rgba(255, 125, 125, 0.20);
+    color: #ffd4d4;
+}
+
+.peca-tag.gray,
+.piece-tag.gray {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.10);
+    color: #dbe1ec;
+}
+
+/* =====================================================
+   RESPONSIVO
+===================================================== */
+
+@media (max-width: 1500px) {
+    .pecas-card-list,
+    .pieces-card-list,
+    .files3d-card-list,
+    #listaPecasCards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pecas-summary,
+    .pieces-summary,
+    .files3d-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1200px) {
+    .page-layout.with-form,
+    .pecas-layout,
+    .pieces-layout,
+    .files3d-layout {
+        height: auto;
+        grid-template-columns: 1fr;
+    }
+
+    .form-panel,
+    .peca-form-panel,
+    .pieces-form-panel,
+    .list-panel,
+    .pecas-list-panel,
+    .pieces-list-panel {
+        overflow: visible;
+    }
+
+    .pecas-card-list,
+    .pieces-card-list,
+    .files3d-card-list,
+    #listaPecasCards {
+        overflow: visible;
+    }
+
+    .peca-modal-body,
+    .piece-modal-body,
+    .files3d-modal-body {
+        grid-template-columns: 1fr;
+        overflow: auto;
+    }
+
+    .viewer-area,
+    .peca-viewer-area,
+    .piece-viewer-area {
+        min-height: 500px;
+    }
+
+    .details-area,
+    .peca-details-area,
+    .piece-details-area {
+        overflow: visible;
+    }
+}
+
+@media (max-width: 850px) {
+    #formPeca .form-grid,
+    #formPecas .form-grid,
+    .peca-form .form-grid,
+    .pecas-form .form-grid,
+    .piece-form .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pecas-card-list,
+    .pieces-card-list,
+    .files3d-card-list,
+    #listaPecasCards {
+        grid-template-columns: 1fr;
+    }
+
+    .pecas-toolbar,
+    .pieces-toolbar,
+    .files3d-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .pecas-toolbar-left,
+    .pecas-toolbar-right,
+    .pieces-toolbar-left,
+    .pieces-toolbar-right,
+    .files3d-toolbar-left,
+    .files3d-toolbar-right {
+        width: 100%;
+    }
+
+    .pecas-toolbar input,
+    .pecas-toolbar select,
+    .pieces-toolbar input,
+    .pieces-toolbar select,
+    .files3d-toolbar input,
+    .files3d-toolbar select {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .peca-modal-box,
+    .piece-modal-box,
+    .files3d-modal-box {
+        height: 96vh;
+    }
+
+    .peca-modal-body,
+    .piece-modal-body,
+    .files3d-modal-body {
+        padding: 12px;
+    }
+
+    .viewer-area,
+    .peca-viewer-area,
+    .piece-viewer-area {
+        min-height: 390px;
+    }
+
+    .peca-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .viewer-top-actions {
+        left: 14px;
+        right: 14px;
+    }
+}
+
+@media (max-width: 560px) {
+    .pecas-summary,
+    .pieces-summary,
+    .files3d-summary,
+    .photo-grid,
+    .peca-photo-grid,
+    .piece-photo-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .peca-card,
+    .piece-card,
+    .file3d-card {
+        min-height: 230px;
+    }
+
+    .viewer-area,
+    .peca-viewer-area,
+    .piece-viewer-area {
+        min-height: 330px;
+    }
+
+    .peca-form-actions,
+    .pecas-form-actions,
+    .piece-form-actions,
+    #formPeca .form-actions,
+    #formPecas .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .peca-form-actions button,
+    .pecas-form-actions button,
+    .piece-form-actions button,
+    #formPeca .form-actions button,
+    #formPecas .form-actions button {
+        width: 100%;
+    }
+
+    .pecas-table table,
+    .pieces-table table,
+    .files3d-table table {
+        min-width: 760px;
+    }
+}
